@@ -1,0 +1,98 @@
+A: This is a dialogue!
+A : This also works as a dialogue!
+Other: This is a dialogue by someone else
+
+A: This is a bunch of instructions related to cards
++ cardAdd 0 name
++ cardAddUrgent 0 name
++ cardRemove 0 name
++ loadDeck 0 name
+A: A bit more niche:
++ shuffleDeck 0
++ store 0 name
++ unstore 0
+
+
+A: More options for card creation:
++ cardAdd 0 card_name 0 scene_name 5 behaviour
+A: Card instructions are: deck_id card_name track scene_name priority behaviour
+
+A: Instructions related to flags
++ addFlag flag_name 1
++ setFlag flag_name 0
+
+A: Instructions related to scenes
++ newScene scene_name 5
++ newScene scene_name 5 1
++ newPreScene scene_name 5
++ changeConflict scene_name
++ changeBlanc scene_name
++ changeBlanc scene_name 2
+
+A: Instructions related to images
++ changeBack name_background
++ deckBack 1 name_deck_img
++ setFrameSpeaker name_character 1
+
+A: Open new files:
++ actFunc scene_name
++ newFile scene_name
+A: actFunc: execute all instructions in target scene
+A: newFile: quit current file and load target scene
+
++ GoToMenu
+
+A: An example of random chance:
+{Rand 2
+    Coin: I landed on heads
+{Rand
+    Coin: I landed on tails
+{EndRand
+
+A: And if statement
+{If 1 == 0
+    A: Nothing has meaning anymore!
+}
+
+A: An if else statement
+{If 1 == 1
+    A: I know how to count!
+}
+{Else
+    A: Hmm. Not sure how I got here
+}
+
+A: Examples of conditions:
+{If flag:is_cheat_sheet <= 1 + 4 * flag:power_level
+}
+{If &noise or 1:fishPic
+}
+{If fishPic and catPic
+}
+
+A: Some shenanigans with using variables in text and scene names
+A: You played a \deck:0\ card last turn! I saw you! Also a \deck:2\.
+A: I see you have eaten picnic \flag:picnic\ times! Congrats?
++ newScene scene_\deck:0\ 1
+
+{Actions
+    + addFlag this_is_action_block 1
+    + addFlag it can happen after the scene
+}
+
+A: Goal related instructions
++ goalRemove example_goal
+{Goal example_goal
+	Do something
+	{Condition 5 == flag:condition_flag}
+	{Success
+		+ newScene lol
+	}
+}
+{Goal
+    none
+    {Condition flag:vv != 4}
+    {Success
+        + SetFlag A_reach 0
+    }
+}

@@ -1,0 +1,23 @@
+S: Sometimes you want to ask the player to meet a specific condition to trigger an event. The easiest way to do so is to create a goal.
+S: Goals have a multiline structure. Let me show you what they look like. Open the scene editor window and check the next lines.
+{Goal wood_goal
+    Play a wood card!
+    {Condition wood}
+    {Success
+        + newScene cool_scene 5
+        + setFlag wood_played 1
+    }
+}
+S: Ok so, let's look at this big boy line by line.
+S: "{Goal wood_goal" starts the block. "wood_goal" here is an optional id for this goal. Sometimes you want to delete goals, you need an id to refer to specific goals.
+S: "+ goalRemove wood_goal" is the command to delete the goal.
+S: Next line is the description of the goal. This will be shown to the player on the left side of the screen in the form of a todo list with each goal description.
+S: If you want to create a goal but not display it to the player, write "none" as the description line.
+S: "{Condition wood}" is the condition to complete the goal. Possible conditions are explained in the advanced/if scene.
+S: For now this condition simply checks for a played wood card at the end of card-swap.
+S: Goal conditions are always check at the end of card-swap. Right before scene selection. 
+S: In our case, if the condition is met (if a wood card has been played), all the lines in the {Success block are executed in order.
+S: Only commands can be put in the success block. The block is ended by a } line and the goal is ended by another }.
+S: If the condition is not met at the end of card-swap, the goal remains. It'll stay until it is completed or deleted by a command.
+S: This concludes our goal explanation.
++ cardAddUrgent 2 wood

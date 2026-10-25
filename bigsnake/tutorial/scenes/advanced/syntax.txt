@@ -1,0 +1,15 @@
+S: In this tutorial we've seen different commands but there are still some that we've not yet discussed.
+S: The CHEAT_SHEET is always useful to check all available commands. Here we'll go over the last ones in a little more details.
+S: Let's start with two commands relating to opening new scene files. + actFunc and + newFile.
+S: Both + actFunc and + newFile open a separate scene file. Their syntax is: "+ actFunc scene_name" or "+ newFile scene_name"
+S: They differ in what they do. + newFile stops the current scene completely and starts the new one instead.
+S: + actFunc in comparison is for executing commands stored in a other scene file and then go back to the current one.
+S: When + actFunc is executed, all the commands in the given scene are executed in order. This includes commands, if statements and goals but not dialogue lines.
+S: Once all the commands are executed the current scene continues as is. This is intended only for commands. No dialogue will be displayed.
+S: Another useful command is + goToMenu. It simply goes back to the main menu. Very straightforward.
+S: The last bit of useful info is not directly related to commands but to dialogue lines.
+S: You are going to have to look at the scene code to see the syntax. It starts line 12.
+S: You can do something like: random number is \0 rand 54\ or last card played was \deck:0\
+S: Anything you would use in a condition can be put in these sections.
+S: deck:0 is rarely useful in conditions but here it can be handy. It takes the name of the last card played by deck 0.
++ newScene cool_scene 5

@@ -1,0 +1,22 @@
+S: We've learned how to add and remove cards to existing decks. But it can become tedious when we want to completely replace the decks.
+S: That is why you can load premade decks to replace current decks. The command is: "+ loadDeck 0 name".
+S: "+ loadDeck 0 name" will load the content of decks/name.txt into deck 0.
+S: The cards in deck 0 will all be replaced by the premade decks/name deck.
+S: Press the Decks button and look at the left panel. Under the four current deck buttons you'll find other buttons.
+S: Each of them corresponds to a file in the decks/ folder. They are the premade decks you can load.
+S: You can look at them by clicking their name. You can also edit their content by clicking the little icon left of their name.
+S: The format of a premade deck file is one card per line. Cards are described with the same syntax as usual.
+S: This load command can be very useful to segment the sequences of your game.
+S: For example in big snake the load function is used in the intro scene to set up the decks for the first sequence.
+S: Midway through the game, Big Snake arrives, the situation changes totally. All decks are replaced with premade decks.
+S: This allows easier testing. It's hard to keep track of all the possible states the decks can be in after many rounds.
+S: Sometimes you still want to retain some cards from the previous sequence.
+S: In Big Snake there is an optional scene for using the amulet that adds babbling cards to each deck.
+S: I wanted all the babbling cards to be transfered from the first sequence to the next. So I used a command to store them.
+S: The commands are: "+ store 0 babble" and then later "+ unstore 0". Store takes all the babble cards from deck 0 and puts them in storage.
+S: They are not in deck 0 anymore. Any number of cards can be stored in storage. When unstore is used. All of them leave storage to go to the deck.
+S: This is kinda niche but it could be useful to you at some point.
+S: Another less niche command is "+ cardAddUrgent 0 name" it functions as addCard but puts the card in the third spot of the deck.
+S: It guarantees the card will be available next card-swap. Well, unless you shuffle the deck or add another urgent card of course.
+S: And that's it for card shenanigans. All these commands are in the CHEAT_SHEET.
++ newScene cool_scene 5

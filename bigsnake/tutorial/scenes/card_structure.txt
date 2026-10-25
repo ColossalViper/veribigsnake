@@ -1,0 +1,16 @@
+S: Hello again! Now that we've taken a look at scenes, we have to talk about cards.
+S: Cards are to card-swap phases what scenes are to dialogue phases. I guess?
+S: You've seen the card-swap phase several time so far but the decks are full of blank cards! Not very fun.
+S: Let's fix this by learning about cards!
+S: Each card is defined by its name. For example, all the decks so far are made up of 3 "void" cards. "void" is their name.
+S: A card's looks will depend on its name. If there is a .png of the same name in images/cards, this image will be used to represent the card.
+S: Otherwise, a blank card with the name written on it will be shown.
+S: Let me show you real quick by replacing the cards in the first deck.
++ cardRemove 0 void
++ cardAdd 0 fish
++ cardAdd 0 amulet
++ cardAdd 0 secret
+S: If you want you can take a look at the command lines used by checking the scene editor!
+S: Alright so now deck 0 (the first deck) has three cards: "fish", "amulet" and "secret".
+S: You can't see it however since we're not in card-swap phase. Let me end this scene to show you.
++ newScene card_structure2

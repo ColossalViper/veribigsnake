@@ -1,0 +1,11 @@
+A: As you can see, all the decks right now are empty. You can't reply to me!
+A: Let's try adding a card to your deck. There are many ways to do so but let's do it by editing the current scene.
+A: Click on the edit button. It will show you the current scene file.
+A: You should see a bookmark next to the line currently being displayed.
+A: And you can see that coming up is a line starting with a +.
+A: This line is a command line. It tells the game to add a fish card to deck 0.
+A: Edit it so it adds a yes card to the deck instead.
++ AddCard 0 fish
+A: Don't forget to go back to the main scene and keep playing it when you're done!
+A: Alright let me ask again: did you understand so far?
+{EndText

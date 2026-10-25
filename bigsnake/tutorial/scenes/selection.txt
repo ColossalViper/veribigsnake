@@ -1,0 +1,31 @@
+S: We've looked at scenes and cards. Now let's see how they interact.
+S: You already know that command lines during dialogue phase can modify the decks.
+S: Now let's look at how card-swap decides what scene to play during dialogue-phase.
+S: After each card-swap phase, the game needs to select what scene(s) to play.
++ ChangeBack diapo4
+S: Think of it like a competition. Each scene competes to get the honor to be played.
+S: Scenes can enter the competition in two ways: cards and commands.
+S: We've learned of scene-carrying cards. When one of these cards is played during card-swap, it enters its scene in the competition.
+S: That's the first way to enter a scene into the competition. The other is commands.
+S: During a dialogue phase, some lines are commands. Some commands can enter a scene to the competition.
+S: If you look at the current scene with Edit, I will now add a scene to the competition.
++ NewScene cool_scene 500
+S: See? I added cool_scene as a potential candidate with a priority of 500.
+S: The priority of a scene candidate determines if it's going to win or not.
+S: My cool_scene will win only if all other scenes have lower priority.
+S: Scene candidates are collected during both the dialogue phase and at the end of the card-swap when the top cards are played.
+S: Once the card-swap is done, the highest priority scene will be selected and played. All the other candidates are forgotten.
+S: There are two edge cases we have to look at.
++ ChangeBack diapo5
+S: What if there are no scene candidates at the end of a card-swap?
++ ChangeBack diapo6
+S: In that case, the Blanc scene wins by default. The blanc scene enters every competition with a priority of -666.
+S: By default the blanc scene is blanc.txt but it can be changed at any point with the command "+ changeBlanc new_blanc".
++ChangeBack diapo7
+S: The other edge case is a tie. What if multiple scene candidates have the same high priority?
++ ChangeBack diapo8
+S: In that case no one wins! The conflict scene is played instead.
+S: The conflict scene is CONFLICT.txt by default but can be changed with the command "+ changeConflict new_conflict"
+S: This is it for the basics of scene selection.
+S: If you want to learn more in-depth scene tricks you can load scenes/advanced/tracks.txt with the load button.
+S: If you don't want to let's move on to the last part of our tutorial after a quick card-swap.

@@ -1,0 +1,11 @@
+A: The fish was nowhere to be seen! When adding a card, it is added to the deck. There is a chance it might not be drawn immediately.
+A: If you want to make sure a card shows up next turn you have to use + AddCardUrgent
+A: Let's try it out. I'll add a lot of fish and then an urgent bomb.
++ AddCard 0 fish
++ AddCard 0 fish
++ AddCard 0 fish
++ AddCard 0 fish
++ AddCard 0 fish
++ AddCardUrgent 0 bomb
++ ChangeBlanc other/blanc3
+{EndText

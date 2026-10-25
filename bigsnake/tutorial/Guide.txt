@@ -1,0 +1,184 @@
+This is Big Snake Engine!
+
+It allows you to run, edit and export big snake like projects.
+
+-------------------------
+What's Big Snake anyway?
+
+It is a card-based Visual Novel game. You can play it here: https://lithobreakers.itch.io/big-snake
+It goes that way:
+1. The game plays a series of dialogues (a scene).
+2. The game shows the player the top 3 cards of 4 decks. 
+3. The player swaps two cards from one of the deck. 
+4. The top card of each deck is played, this determines what the next scene is.
+5. Back to 1
+
+-------------------------
+How to play a big snake game?
+
+If someone gave you a .pck file containing a big snake game, place the .pck next to this engine's executable. Play the executable. Voilà!
+If you have multiple .pck for different big snake games, place them all in this folder. You'll get to choose which game to play.
+
+-------------------------
+How to make a big snake game?
+
+Use the tutorial project as a template. A big snake project contains three folders: decks/ images/ and scenes/. You have to write your scenes in scenes/, describe your decks in decks/ and create all the images you need. Scenes and texts are .txt files, images are .png. You can make them however you want.
+
+-------------------------
+How to test my big snake game?
+
+Run big snake engine. If no game was provided, it will be in edit mode. Press tutorial if you want to get a guided tour. Or press play to run a basic game. From there you'll have to press the load button to load any scene from you project.
+
+-------------------------
+My project is ready, how do I export it?
+
+Press the export button from the editor. It will prompt you to save a .pck file. That's your game! Package it with this engine or distribute the .pck on its own, your choice.
+
+-------------------------
+How do I keep track of the game state to debug my project?
+
+In editor mode you can press flags at any moment to get a list of all currently set flags and goals. It will also tell you how the last scene was selected.
+
+-------------------------
+What is this button on the left side of the screen?
+
+When you edit the images of your project, the result should reflect in game immediately but it sometimes doesn't. Press that reload button to make sure your image changes are taken into account.
+
+-------------------------
+What are the edit and decks buttons?
+
+They allow you to modify the project scenes and decks directly from the editor. Write in the new window that opens and use ctrl+s to save. Changes in the scene will be reflected in the game. Changes in decks will only be effective when the game loads a new deck.
+
+-------------------------
+How is the next scene chosen?
+
+Scenes are decided by the cards played and by the previous scene. During a scene, commands can be executed. One such command is + newScene scene_name 5
+This command adds a new scene scene_name with a priority of 5 to the pile. Once the current scene is finished, the player has to swap cards. This determines the top cards that are going to be played. Some cards can add a scene to the pile. They are signaled by a bubble speech in the top-left corner. 
+Once all commands and cards have added their scene to the pile, the scene with the highest priority is played. If multiple scenes have the highest priority, then the conflict scene is played instead. The conflict scene is CONFLICT.txt by default but can be changed at any point with the command + changeConflict scene_name
+If the pile does not contain any scene, then the blanc scene is played. By default it is blanc.txt but it can be changed with the command + changeBlanc scene_name
+As soon as the next scene is selected, the scene pile is emptied for next round.
+
+-------------------------
+What if I want to play several different scenes?
+
+You can use pre-scenes and multi tracks.
+
+-------------------------
+What are pre-scenes?
+
+Pre scenes are put in a different pile than usual scenes. All of the pre-scenes are gonna be played in order from lowest to highest priority. Cards can carry pre-scenes and you can also add them with a command:
++ newPreScene scene_name 5
+The command + newScene scene_name 5 -1 does the same thing. This is track -1 is a shorthand for pre-scenes.
+
+-------------------------
+What are tracks?
+
+Scenes are usually on track 0. But you can also add scenes to a different track. Scenes will only conflict with scenes in the same track. Each track selects what scene to play from its own independent pile (empty tracks that do not have a blanc scene set up will not play anything). 
+Let's look at an example. 
+Let's say that our four decks represent four knights, tied up back to back and in the middle of the fight. We don't want two knights to talk at the same time or two knights to attack at the same time (they would hinder each other). We want to allow one knight to talk while another attacks. For this we're going to use two tracks. Track 0 for speech and Track 1 for action. That way, two scenes will play, one for track 0 that reflects the character's conversation and one for track 1 for their actions. Conflict and blanc scenes are set independently for each track.
+To add a scene to track 1 you can use the command + newScene scene_name 5 1
+The last parameter is the track, it is set to 0 if none is provided.
+
+-------------------------
+What are cards?
+
+Cards are described by 5 parameters.
+1. Name: This is the only mandatory parameter for a card. If there is a file "name.png" in images/cards/ it will be used to display the card. Otherwise the name will be written on a blank card. The name can not contain spaces.
+2. Track: This parameter matters only if the card carries a scene. It describes what track to put the scene into
+3. Scene: This is the scene the card carries. 
+4. Priority: The priority of the scene.
+5. Type: The behaviour of the card after it is played. The three options are: "default", "del" and "double". "default" goes back to the deck. "del" cards are destroyed after being played. "double" cards create a copy of themselves and add it to the deck.
+
+Cards are usually written: name track scene priority type
+If you want to have a card with a specific type but no scene you can do: name type
+
+-------------------------
+How is a scene file structured?
+
+A scene file is a .txt file. It is composed of lines. The content of the scene comes first followed by a "{EndText" line. Only commands can come after "{EndText". Commands start with "+" or "{". 
+A dialogue line is typically like this: "A: Hello!". Before ":" is the name of the speaker. After is the dialogue. The name of the speaker can be anything. Character portraits are to be put in images/characters/ in the format "name.png".
+Commands start with a "+". When a scene reaches a command, it is executed and the game moves on to the next line immediately.
+All possible commands and their format are in scenes/CHEAT_SHEET.txt in most projects. You are encouraged to keep one in yours as there is a shortcut access to it within the text editor.
+
+-------------------------
+What are goals?
+
+It is possible to set up goals. Goals are instructions that stay until their condition is met. Each active goal is checked when the cards are played. Let's look at an example:
+
+{Goal ritual
+	Gather wood for the fire
+	{Condition wood}
+	{Success
+        + AddFlag picnic 1
+		+ NewScene ritual/wood 9
+	}
+}
+
+The indentation does not matter but the end of lines do.
+  - "{Goal ritual" means we're starting to define a goal and that its id will be ritual. The id is optional. It can be refered to by command. It is useful if you want to delete a goal via a command. Multiple goals can share the same id.
+  - "Gather wood for the fire" is the description that is going to be displayed to the player under Tasks in the upper left corner. You can make the goal invisible to the player by setting the description to "none".
+  - "{Condition wood}" is the condition that needs to be met for the goal to trigger. wood means that a card with the name wood as been played. Conditions can be more elaborate, refer to the condition section for more details.
+  - "{Success" and "}" delimits the list of commands to execute when the goal is met. Here the commands are to add a scene and to increase the value of a flag. Once a goal's condition is met, the goal is removed and all the commands under success are executed.
+  - "}" concludes the goal.
+
+-------------------------
+What are conditions?
+
+You can use "{If cond" statements anywhere in the code. It usually goes like this:
+
+text
+{If cond
+    more text
+}
+{Else
+    other text
+}
+still text
+
+The "{Else" statement is optional. Conditions support comparisons, parenthesis, boolean operations and access to played cards and flags.
+You can get the value of a flag by writing "flag:my_flag". You can test if a card was just played by just typing the name of a card. You can also use "0:card_name" to check if deck 0 played the card "card_name".
+Valid conditions include:
+
+  flag:picnic >= 3
+  wood and ((flag:ritual == 7) or knife)
+  0:wood or 1:fish
+  flag:picnic != flag:ritual
+  not wood
+  (5 + flag:picnic) * 8 == 214 % flag:ritual
+
+-------------------------
+Okay but what if I want some weirder conditions?
+
+Uncommon condition syntax you can use.
+  - "a rand b" gives a random integer between h such that a <= h < b
+  - "&noise" is true if and only if (iff) a played card carries a scene (pre-scenes included)
+  - "deck:1" returns the name of the card played by deck 1. Not to be confused with "1:name" which is a boolean set to true iff deck 1 played card name. This is very niche as it is the only syntax that can return a string.
+
+So valid conditions also include:
+  &noise or wood
+  (deck:1 == deck:2) and (deck:0 != deck:1)
+  0 rand 10 >= 6 
+
+-------------------------
+How do I set up the decks?
+
+Decks are stored in decks/
+Each deck is a list of cards. Each card is on a different line and each is described by: "name track scene priority type". See the card section for more details.
+At the start of the game, every deck is initialized with the "void" card list. You can use commands to load a deck from one of the existing deck files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

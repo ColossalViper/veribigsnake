@@ -1,0 +1,26 @@
+S: As you can see the top cards have been played and are now back deeper inside the deck.
+S: Every time a card is added to the deck, the deck is shuffled. The top 2 cards stay in their spot, the rest is shuffled.
+S: This means an added card can appear immediately next turn but also that some cards may be unlucky and never appear.
+S: Truly disturbing if you ask me.
+S: Anyway. Let's get back on task. As we've seen, some cards can carry scenes with them.
+S: The syntax to describe a card carrying a scene is: card_name 0 scene_name 1   (with 0 being the track and 1 the priority)
+S: A card carrying a scene, when played will add the scene to the determined track with the stated priority. 
+S: There a 5th optional parameter you can add after: behavior. The full card format is: card_name 0 scene_name 1 behavior
+S: Behavior detemines what the card does when played. There are three options: default, double and del.
+S: Default goes back to the deck (this is the default, shocker!), double creates an exact copy of itself and both go back to the deck.
+S: Del means the card won't come back to the deck after being played.
+S: If you want a card with special behavior that doesn't carry a scene you can write: card_name behavior, this is valid syntax.
+S: One last thing you might have noticed in the Decks window is the _help file. This is not a base-deck.
+S: Lines in _help have the following format "name: title: This is a description". This is where you store a short description for a card.
+S: For example in this tutorial project there is one line describing the fish cards. "fish: Fish: Beware of the fish!!!"
+S: When the player's mouse hovers above a fish card, a little memo shows up showing the description "Beware of the fish!!!"
+S: Each line is composed of three parts: "name: title: description". 
+S: Name corresponds to the name of the cards this applies to.
+S: Title is the name that will be displayed above the description. This is useful if you internal name for a card doesn't match its visuals.
+S: Description contains the text to be displayed under the title.
+S: ALRIGHT.
+S: I think that's it for the basics. Play around, go check the CHEAT_SHEET as many times as you want. You'll be able to make some stuff.
+S: Load scenes in the scenes/advanced/ folder for specific info about niche topics.
+S: You'll learn about existing instructions, how to replace images, if statements and more...
+S: Don't forget to have fun making games! I hope you have a great day.
+{EndText

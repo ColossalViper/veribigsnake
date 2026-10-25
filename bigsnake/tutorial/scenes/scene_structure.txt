@@ -1,0 +1,28 @@
+S: Good job! You loaded a new scene. Scenes are the base building blocks of dialogue phases.
+S: During a dialogue phase, one or more scenes are played one at a time. Once all scenes have been played, card-swap starts.
+S: We'll see later how the scenes and their order are selected. For now let's look at what a scene is.
+S: A scene is made of several lines. Each line is either a dialogue or a command line. 
+S: Each line is read one by one. Dialogue lines are shown to the player in this speech bubble.
+S: After each dialogue line, the player must click to go on to the next line.
+S: Command lines are executed immediately without any player input. They can have various effects on the state of the game.
+S: Let's look at the current scene as an example.
+S: All scenes of a project are located in the scenes/ folder. 
+S: They can be edited with any text editor of your choosing or directly from this engine!
+S: At the bottom of the screen you will find an Edit button. Click on it and it will open a text editor window with the current scene file.
+S: Take a look at the scene. We are currently at line 12. You can modify the text as you please. Save your edits with ctrl+s
+S: This line has a speling error. Can you correct it? (don't forget to press ctrl+s after your changes to see the result in the game window)
+S: Changes to this file affect the scene in real time! 
+S: Alright, now let's take a closer look at the different type of lines. So far all lines were dialogue lines.
+Antoine: Before the first ":" is the name of the current speaker. This line is said by Antoine! It's me!
+S: And I'm Big Snake, I use S because it's shorter. Never forget to start your dialogue lines by the speaker name followed by ":"!
+S: Let's now use a command line! I'm gonna use one to change the background picture.
++ changeBack space
+S: As you can see, line 19 was executed, the background changed and line 20 was played immediately afterward!
+S: Ok now try adding a command line after line 22. Let's try a command that will change my appearance.
+S: Try writing: + setFrameSpeaker S 1 right after this line, save with ctrl+s and then move the dialogue along by clicking in the game window.
+S: If you did it correctly I should have a knife stuck in my nose!
+S: That's it for scenes! There are all sorts of commands available to you. We'll see some during this tutorial.
+S: If you ever need a refresher on the syntax check the CHEAT_SHEET.txt file. A quick access to it is provided in the editor on the bottom right.
+S: This scene will soon end! I will now use one command to prepare what scene to play next dialogue phase.
++ newScene card_structure
+S: Alright! All done! This is the end of this scene! After this line the game will go to card-swap! See you next dialogue phase!

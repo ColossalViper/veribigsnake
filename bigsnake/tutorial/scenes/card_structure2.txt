@@ -1,0 +1,11 @@
+S: As I'm sure you've noticed, "fish" and "amulet" had an image but not "secret".
+S: You can fix that! I'm going to go back to card-swap mode. Then, I want you to add a secret.png file to images/cards.
+# If you're looking in there, hi! This next section is adding a goal! 
+# Goals are introduced much later in the tutorial so don't worry too much about it.
+{Goal
+    Create a secret.png in images/cards
+	{Condition true}
+	{Success
+	}
+}
++ newScene card_structure3

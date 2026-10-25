@@ -1,0 +1,41 @@
+S: This is almost the end of this tutorial. Let's take a quick look at images before wrapping up.
+S: All images for the project are in the images/ folder. We've already played with the cards/ subfolder.
+S: The characters/ folder is used for character portraits. Character "char_name" will use images/characters/char_name.png if it exists.
+S: Character portraits can have numbered variations: char_name_1.png, char_name_2.png etc...
+S: This is because a character state can change over the course of the game.
+S: For example right now I use my variation number 1 because of an earlier command.
++ setFrameSpeaker S 0
+S: And I have now returned to normal. I used "+ setFrameSpeaker S 0"
+S: decks/ contains the decks shown next to the cards during card swap. They are purely aesthetic.
+S: You can change them with the instruction: "+ deckBack 1 name_deck_img" this will change deck 1's image.
+S: backgrounds/ contains the background images for the game. This can also be changed with an instruction.
+S: "+ changeBack back_name" is the way to do it. If back_name.png exists in backgrounds/ it will be used as background image.
+S:HUD/ contains the interface elements: speech bubble, log button, help popup and title screen appearance.
+S: Sadly you can't (yet) edit these images from the editor. You have to modify them manually with a program of your choice.
+S: Don't forget to export everything in the .png format.
+S: When you go back to the game window, any modification should be reflected immediately.
+S: If it doesn't, press the refresh button on the left to be extra sure your edits were taken into account.
+S: That concludes our tutorial.
+antoine: Wait a sec! You forgot something! What do I do when my project is ready?
+S: Ah yes! Of course. Easy. You export it to a .pck file! Just press the export button on the bottom.
+S: It will prompt you to save the project into a .pck file. A .pck is a file describing all of your project.
+S: If you want to distribute your game, put the .pck in the same file as this current program.
++ changeBack diapo2
+S: Right now this editor program is composed of an executable and a big_snake_engine.pck.
+S: If you run the executable you are in edit mode.
++ changeBack diapo3
+S: If you add your project's .pck to the folder and run the executable again: magic! Your game plays!
+S: That way you can package your game for any platform easily.
+S: That's it for this tutorial! Have fun making big snake games! 
+S: If you don't know where to start here are some suggestions.
+S: You can get some inspiration by looking at existing projects. With this program you should find a dummy/ project.
+S: You can also check out the original big snake game at https://lithobreakers.itch.io/big-snake and download the source project.
+S: You can also use the template/ project to get started with the most barebone files needed.
+S: I skipped a lot of advanced topics, be sure to load the scenes in scenes/advanced to learn about these.
+S: "tracks" teaches you how to play several scenes during a dialogue phase.
+S: "goals" explains how to add tasks for the player to complete by playing the right cards.
+S: "decks" goes in more details about adding and removing cards with commands.
+S: "if" is all about using if statements and flags in your scenes.
+S: "syntax" explores the more niche programming things you can do with big snake.
+S: "images" tells you where to put your image assets in the project to use them in game.
+S: "helpPopup" talks about giving additional information about cards to the player.

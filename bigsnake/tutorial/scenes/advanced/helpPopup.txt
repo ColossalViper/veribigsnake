@@ -1,0 +1,13 @@
+S: During card-swap, the player can hover over a card to see a short popup with a description of the card.
++ changeBack diapo12
+S: Look at this example. The mouse is over the wood card and a little popup is showing up.
+S: In editor mode there are two popup, the normal one on the left and a more in depth one on the right containing the card's name as well as scenes and behavior if any.
+S: The left pop-up is the one that interests us here. It is composed of a name and a short description.
+S: The description is provided by the decks/_help.txt file. If no description is provided for a card, no pop-up will show up. (or "no help text defined" if in editor mode)
+S: The decks/_help.txt file is editable from the Decks window! Click on the little icon left of the _help button.
+S: Each line in _help.txt corresponds to a card name. The syntax is: "card_name: title: description".
+S: When a card is hovered, the game looks for the line in _help that starts with the card's name. If such a line is found, the popup appears.
+S: The header for the popup is the title argument. The short text is what is put after the second ":".
+S: An example is "wood: A log: It's just a wooden log". This sets the description for wood cards to be: "it's just a wooden log".
+S: The header for the popup will be "A log". The name displayed to the player can be different than the card name used internally.
++ newScene cool_scene 5

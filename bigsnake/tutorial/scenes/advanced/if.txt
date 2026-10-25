@@ -1,0 +1,23 @@
+S: You can write if statements anywhere in a scene. Look at the current scene in the scene editor.
+{If true
+    S: You'll see a simple if statement.
+    S: When the scene reaches an if, the condition is evaluated. If the condition is met, the content of the {If block is played.
+    S: That is everything until "}"
+}
+
+S: You can also use an else statement.
+{If 1 == 2
+    S: 1 is equal to 2? Surprising!
+}
+{Else
+    S: The {Else block functions as you'd expect.
+    S: So far so good.
+}
+S: Conditions can be of many different types. Big Snake support common mathematical operators: + - * / % < <= => > != ==
+S: It also supports boolean operators: and or not. You can also use 4 rand 8 to get a random number between 4 and 8.
+S: Big Snake conditions support parenthesis as well. You can also access various in game values.
+S: flag:name returns the value of the name flag. card_name is true only if the card card_name has been played last card_swap.
+S: 0:card_name is true only if deck 0 has played card_name last card-swap.
+S: A more uncommon operator is &noise. This is true only if a scene-carrying card has been played.
+S: That's it for possible conditions. If you want to learn a bit more about flags you can check the flags advanced tutorial!
++ newScene cool_scene 5

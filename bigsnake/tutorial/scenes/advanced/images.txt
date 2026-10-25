@@ -1,0 +1,16 @@
+S: Images are stored in the images/ folder of your project.
+S: We've seen that images/cards/ contain all the card images. A "card_name" card will use images/cards/card_name.png if it exists.
+S: images/characters/ contain the character portraits. Character "char_name" will use images/characters/char_name.png if it exists.
+S: Character portraits can have number variations: char_name_1.png, char_name_2.png etc...
+S: This is because a character state can change over the course of the game.
++ setFrameSpeaker S 1
+S: For example: now I have a comically large knife stuck in my nose. I used "+ setFrameSpeaker S 1"
+S: This instruction means that S_1.png will be used as my portrait until my speaker frame is changed with another instruction.
+S: images/decks/ contains the decks shown next to the cards during card swap. They are purely esthetic.
+S: You can change them with the instruction: "+ deckBack 1 name_deck_img" this will change deck 1.
+S: images/backgrounds contains the background images for the game. This can also be changed with an instruction.
+S: "+ changeBack back_name" is the way to do it.
+S: images/HUD contains the interface elements: speech bubble, log button, help popup and title screen appearance.
+S: images/cards/track contains the little logo to indicate a card is scene-carrying. The images are numbered. One for each possible track.
+S: That is is it for this advanced tutorial.
++ newScene cool_scene 5

@@ -1,0 +1,9 @@
+A: Ok now I'll let you take a look at the deck. The tutorial will move on when you play the bomb.
+{EndText
+{Goal
+    Play the bomb
+    {Condition bomb}
+    {Success
+        + NewScene other/blanc4 9
+    }
+}

@@ -1,0 +1,8 @@
+S: Flags are fairly simple. They are integer values stored in variables. You can use them to describe the current state of the story.
+S: Flags work with two command: "+ setFlag flag_name 5" and "+ addFlag flag_name 5". The first sets the value of a flag the other adds to it.
+S: All possible flags (so any name you can think of and write) is set at 0 when the game begins.
+S: You can check the flags by clicking the Flags button. It'll show you all the flags set.
+S: You can use any syntax seen in conditions to set or add to a flag. 
+S: For example: "+ setFlag flag_name 5 + 7 * 9 - 17 * flag:wood + (0 rand 38)" is valid.
+S: A flag's value can be access by using flag:flag_name either in a condition (for an If statement or a goal) or in a setFlag/addFlag command.
++ newScene cool_scene 5

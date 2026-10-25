@@ -1,0 +1,2 @@
+S: Don't forget! Press load and select scene_structure.txt!
++ newScene other/load_blanc

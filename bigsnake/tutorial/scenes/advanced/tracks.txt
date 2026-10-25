@@ -1,0 +1,19 @@
+S: I see you want to learn advanced scene trickeries? Let me indulge.
++ changeBack diapo4
+S: We've seen that only one scene can win the competition. That's not completely true.
++ changeBack diapo9
+S: You can have as many separate competitions as you want! We call them tracks.
+S: Each scene candidate can compete in only one track. 
+S: Track 0 is the default and has a conflict and blanc by default. Other tracks don't.
+S: You have to set them yourself by using "+ changeBlanc new_blanc 1". The number at the end indicates the track.
+S: It is also possible to leave the blanc and conflict empty if you prefer no scene to be played in those cases.
+S: You can write '+ changeBlanc "" 1' to revert a track to having no blanc scenes. Same goes for conflict.
+S: To enter a scene to a specific track do "+ newScene my_scene 1"
+S: All tracks with candidates will play in order from the lowest to the highest track number.
+S: Ok that's great and all but what if you want some scenes to not compete at all and play no matter what?
++ changeBack diapo10
+S: For this you can use pre-scenes. Also known as track -1.
++ changeBack diapo11
+S: All scene candidates to track -1 are played from highest to lowest priority before any other track. Everybody wins!
++ NewScene cool_scene 5
+S: That's it for advanced scene selection! Let us now do a card-swap break before resuming this tutorial.

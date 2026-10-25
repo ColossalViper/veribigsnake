@@ -1,0 +1,25 @@
+S: I hope you did it and saw the results in real time!
+S: I looooove talking. It's annoying to always go to card-swap to look at cards, it means I get to talk less!
+S: From now on we'll use the Decks window (click on the Decks button on the bottom of the screen).
+S: It can do a lot of things but for now we'll care about the first four elements of the list on the left.
+S: The buttons "Deck 0" to "Deck 3" when you click on them will show you on the right the exact state of the decks.
+S: Click on "Deck 0" to see the three cards we put in there. There are in the exact deck order.
+S: It means that during card-swap the first three cards will be shown in that order.
+S: We'll be using this to keep an eye on the cards from now on.
+S: The syntax to describe a card is: "card_name" this is the most basic way to describe a card.
+S: But sometimes cards can be a little more. Sometimes you want cards to be carrying a scene.
+S: A scene-carrying card is a card that when played introduces a scene to be played next dialogue phase.
+S: Let's add one to deck 0. The base command to add a card to deck 0 is "+ cardAdd 0 card_name". Go and open the Edit window.
+S: Complete next line so it reads: "+ cardAdd 0 card_name 0 scene_name 5" You can change card_name to the card name you prefer.
++ cardAdd 0 
+S: Alright so now if you go back to the Decks window, you should see a fourth card of your chosen card name.
+S: This card has a little speech bubble in the corner indicating it is scene-carrying.
+S: The syntax to describe a card carrying a scene is: card_name 0 scene_name 1   (with 0 being the track and 1 the priority)
+S: We'll learn about track and priority later on. Whenever in doubt use 0 for track and whatever positive number for priority.
+S: There a 5th optional parameter you can add after: behavior. The full card format is: card_name 0 scene_name 1 behavior
+S: Behavior detemines what the card does when played. There are three options: default, double and del.
+S: Default goes back to the deck (this is the default, shocker!), double creates an exact copy of itself and both go back to the deck.
+S: Del means the card won't come back to the deck after being played.
+S: If you want a card with special behavior that doesn't carry a scene you can write: card_name behavior, this is valid syntax.
+S: Ok that's it for cards. Let's move on to scene selection.
++ newScene selection 50000

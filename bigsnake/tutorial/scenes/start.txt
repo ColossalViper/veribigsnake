@@ -1,0 +1,7 @@
+S: Welcome to the tutorial project! You made it!
+S: So. A project is a big snake in an editable format. All the files are either .txt (for texts) or .png (for images).
+S: You can edit the files with any software to create the game you want.
+S: This editor allows you to play any scene of any project. Use it to test your games!
+S: You've just used the load button to go to a new project: the tutorial one. But you can also use it to load a scene from the current project.
+S: Let's try it right now, load the scene_structure scene. Click on load and then select scene_structure.txt. It should be next to start.txt.
++ newScene other/load_blanc
