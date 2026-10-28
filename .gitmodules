@@ -1,0 +1,3 @@
+[submodule "ceptre-test/ceptre-tutorial"]
+	path = ceptre-test/ceptre-tutorial
+	url = git@github.com:chrisamaphone/ceptre-tutorial.git
