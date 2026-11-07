@@ -1,0 +1,16 @@
+A : This scene should parse as "c;p+not(c);skip" with p a primitive and c a primitive test
+{If 0 <= 1
+    + cardAdd 0 inIf
+    {If flag:hi == 5
+        N: Nested if ? ooooooh
+        {Rand 2
+            + cardAdd 1 name
+        {Rand
+            + cardAdd 2 name
+        {EndRand
+    }
+    {Else
+        N: And even an else? Difficult
+        + cardAdd 0 name
+    }
+}

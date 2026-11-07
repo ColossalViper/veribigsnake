@@ -1,0 +1,5 @@
+A : This scene should parse as "0"
+A: This is because the next line is stopping the program
++ goToMenu
+A: Anything after this should not matter
++ addCard 0 useless

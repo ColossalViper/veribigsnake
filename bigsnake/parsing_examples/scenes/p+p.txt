@@ -1,0 +1,6 @@
+A : This scene should parse as "p1+p2" with p1 and p2 two primitives: p1 is "cardAdd 0 branch0" for example
+{Rand 2
++ cardAdd 0 branch0
+{Rand
++ cardAdd 0 branch1
+{EndRand

@@ -1,0 +1,3 @@
+A : This scene should parse as "1"
+A: Because all dialogues are basically skip
+A: I guess "1;1;1" is also valid but this could be simplified by a lot!
