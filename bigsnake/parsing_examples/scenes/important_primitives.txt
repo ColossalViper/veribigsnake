@@ -1,0 +1,25 @@
+N: A list of all the primitives that have an impact on the state of the game
+N: The first are pretty straightforward:
+
++ cardAdd 0 name
++ cardAddUrgent 0 name
++ cardRemove 0 name
++ loadDeck 0 name
+
++ addFlag flag_name 1
++ setFlag flag_name 0
+
+N: These are probably complicated for relational semantics but for the parser they are just primitives so it's easy
++ newScene scene_name 5 1
++ newPreScene scene_name 5
++ changeConflict scene_name
++ changeBlanc scene_name
+
+N: These two are funky! They require actual work from the parser
++ actFunc c;p
++ newFile p+p
+N: actFunc should not be stored as a primitive but instead as the expression obtained from parsing the target scene (in this case it's c;p)
+N: newFile should work the same way but nothing should happen after, the current code is interrupted
+N: This probably needs some thinking, actually!
+
+
