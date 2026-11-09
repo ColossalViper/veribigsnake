@@ -3,6 +3,23 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .expression import (
+    BinOp,
+    Branch,
+    BSExp,
+    Card,
+    Cond,
+    Const,
+    Fail,
+    Flag,
+    Not,
+    Prim,
+    Seq,
+    Skip,
+    Star,
+    Test,
+)
+
 
 @dataclass
 class Command:
@@ -124,6 +141,35 @@ def parse_scene(file: Path) -> ParsedScene:
     return parsed
 
 
+def build_scene_regex(parsed_scene: ParsedScene) -> BSExp:
+    regex = Skip()
+    for cmd in parsed_scene.commands:
+        if cmd.name in PRIMITIVES_TO_KEEP:
+            regex = Seq((regex, Prim(name=cmd.name, args=tuple(cmd.args))))
+
+    return regex
+
+
+def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSExp:
+    """
+    TODO
+    """
+
+    regex = ()
+
+    # TODO Get entrypoint regex
+
+    # TODO Get all scenes regex
+
+    # TODO Get all scenes conditions
+
+    # TODO Introduce the entrypoint scene
+
+    # TODO Introduce all the scenes in the parsed_scenes (including the entrypoint) in the regex with conditions
+
+    return Skip()
+
+
 # TODO we can ignore those files/scenes that are never accessed from the entrypoint
 
 
@@ -131,31 +177,40 @@ def parser(
     file: Path | None = None,
     dir: Path | None = None,
     entrypoint: Path | None = None,
-) -> dict[Path, ParsedScene]:
+) -> BSExp:
     """
     Parse a single file, or every scene reachable from entrypoint (relative to dir).
     """
 
     parsing_output = {}
 
+    # Parsing Phase 1 - Parse all the scenes
     if file:
+        entrypoint_path = file
         parsing_output[file] = parse_scene(file)
-        return parsing_output
+    else:
+        assert dir and entrypoint, "pass file, or dir and entrypoint"
 
-    assert dir and entrypoint, "pass file, or dir and entrypoint"
+        entrypoint_path = dir / entrypoint
+        if not entrypoint_path.is_file():
+            raise ValueError(f"entrypoint {entrypoint} is not a file in {dir}")
 
-    entrypoint_path = dir / entrypoint
-    if not entrypoint_path.is_file():
-        raise ValueError(f"entrypoint {entrypoint} is not a file in {dir}")
+        # Parse all scenes in dir
+        # TODO this is for now. After parsing all the scenes we should build the regular expression, maybe in a next block using the parsing_output
+        for scene_file in dir.glob("*.txt"):
+            parsing_output[scene_file] = parse_scene(scene_file)
 
-    # Parse all scenes in dir
-    # TODO this is for now. After parsing all the scenes we should build the regular expression, maybe in a next block using the parsing_output
-    for scene_file in dir.glob("*.txt"):
-        parsing_output[scene_file] = parse_scene(scene_file)
+    # DEBUG
+    for f, parsed_f in parsing_output.items():
+        print(f"Parsed {f}:")
+        for cmd in parsed_f.commands:
+            print(f"  {cmd.name} {' '.join(cmd.args)}")
+        print("-" * 20)
 
-    # TODO build regular expresion
+    # Parsing Phase 2 - Build the regular expression
+    game_bsexp = build_regex(parsing_output, entrypoint_path)
 
-    return parsing_output  # TODO should return regex
+    return game_bsexp
 
 
 def main():
@@ -175,12 +230,9 @@ def main():
     if args.file and args.entrypoint:
         ap.error("--entrypoint is only valid with --dir")
 
-    parsing_output = parser(args.file, args.dir, args.entrypoint)
+    game_bsexp = parser(args.file, args.dir, args.entrypoint)
 
-    for file, parsed_f in parsing_output.items():
-        print(f"Parsed {file}:")
-        for cmd in parsed_f.commands:
-            print(f"  {cmd.name} {' '.join(cmd.args)}")
+    print(game_bsexp)
 
 
 if __name__ == "__main__":
