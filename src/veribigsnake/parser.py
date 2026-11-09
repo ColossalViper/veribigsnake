@@ -18,6 +18,7 @@ from .expression import (
     Skip,
     Star,
     Test,
+    to_str,
 )
 from .primitives import (
     DIALOGUE,
@@ -199,7 +200,7 @@ def main():
 
     game_bsexp = parser(args.file, args.dir, args.entrypoint)
 
-    print(game_bsexp)
+    print(to_str(game_bsexp))
 
 
 if __name__ == "__main__":
