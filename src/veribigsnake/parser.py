@@ -1,5 +1,6 @@
 import argparse
 import re
+from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -120,22 +121,35 @@ def build_scene_regex(parsed_scene: ParsedScene) -> BSExp:
 
 def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSExp:
     """
-    TODO
+    Build a regular expression from the parsed scenes.
     """
 
-    regex = ()
+    scenes_bsexp = {}
+    conditions_scenes_bsexp = defaultdict(lambda: Skip())
 
-    # TODO Get entrypoint regex
-
-    # TODO Get all scenes regex
+    # Get all scenes regex
+    for scene_path, scene in parsed_scenes.items():
+        # TODO probably need to return something conditions
+        scenes_bsexp[scene_path] = build_scene_regex(scene)
 
     # TODO Get all scenes conditions
 
-    # TODO Introduce the entrypoint scene
+    # Introduce all the scenes in the parsed_scenes (including the entrypoint) in the regex with conditions
+    all_scene_bsexp = Skip()
+    for scene_path in scenes_bsexp:
+        guarded_scene_bsexp = Seq(
+            (
+                conditions_scenes_bsexp[scene_path],
+                scenes_bsexp[scene_path],
+            )
+        )
+        all_scene_bsexp = Branch((all_scene_bsexp, guarded_scene_bsexp))
+    all_scene_bsexp = Star(all_scene_bsexp)
 
-    # TODO Introduce all the scenes in the parsed_scenes (including the entrypoint) in the regex with conditions
+    # Introduce the entrypoint scene
+    game_bsexp = Seq((scenes_bsexp[entrypoint], all_scene_bsexp))
 
-    return Skip()
+    return game_bsexp
 
 
 # TODO we can ignore those files/scenes that are never accessed from the entrypoint
@@ -177,6 +191,9 @@ def parser(
 
     # Parsing Phase 2 - Build the regular expression
     game_bsexp = build_regex(parsing_output, entrypoint_path)
+
+    # Parsing Phase 3 - Simplify the regular expression (maybe remove 1;1, etc.)
+    # TODO simplify the regular expression
 
     return game_bsexp
 
