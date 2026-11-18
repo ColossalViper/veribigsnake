@@ -1,32 +1,25 @@
 from __future__ import annotations
+
 import argparse
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
+from pprint import pprint
 
 from .expression import (
-    BinOp,
     Branch,
     BSExp,
-    Card,
-    Cond,
-    Const,
-    Fail,
-    Flag,
-    Not,
     Prim,
     Seq,
     Skip,
     Star,
-    Test,
     to_str,
 )
 from .primitives import (
     DIALOGUE,
     PRIMITIVES_TO_KEEP,
 )
-from pprint import pprint
 
 
 @dataclass
@@ -35,6 +28,7 @@ class IfBlock:
     Represents a conditional block with a condition,
     a then-branch, and an optional else-branch.
     """
+
     condition: str
     then_branch: list[SceneNode] = field(default_factory=list)
     else_branch: list[SceneNode] | None = None
@@ -46,6 +40,7 @@ class RandBranch:
     Represents an individual random branch containing
     its arguments and a list of scene nodes.
     """
+
     args: list[str] = field(default_factory=list)
     body: list[SceneNode] = field(default_factory=list)
 
@@ -56,6 +51,7 @@ class RandBlock:
     Represents a random block containing a list
     of alternative random branches.
     """
+
     branches: list[RandBranch] = field(default_factory=list)
 
 
@@ -65,10 +61,12 @@ class ParsedScene:
     Represents a parsed scene containing the original file content
     and a list of scene nodes.
     """
+
     content: str
     nodes: list[SceneNode] = field(default_factory=list)
     # TODO: Remove this compatibility view after build_scene_regex() uses nodes directly.
     commands: list[Command] = field(default_factory=list)
+
 
 @dataclass
 class Command:
@@ -76,8 +74,10 @@ class Command:
     Represents a command or dialogue in a scene file,
     containing a name and a list of arguments.
     """
+
     name: str
     args: list[str] = field(default_factory=list)
+
 
 # A scene node can be a command, a conditional block, or a random block.
 SceneNode = Command | IfBlock | RandBlock
@@ -129,10 +129,11 @@ PRIMITIVES_TO_KEEP = {
     # DIALOGUE,
 }
 
+
 def parse_scene(file: Path) -> ParsedScene:
     """
-        Parses a scene file into a ParsedScene object, preserving
-        commands, dialogues, conditional blocks, and random branches.
+    Parses a scene file into a ParsedScene object, preserving
+    commands, dialogues, conditional blocks, and random branches.
     """
     parsed = ParsedScene(content=file.read_text())
 
@@ -146,8 +147,8 @@ def parse_scene(file: Path) -> ParsedScene:
 
     def marker(line):
         """
-            Identifies a block marker and returns its type and arguments.
-            Returns (None, "") if the line is not a block marker.
+        Identifies a block marker and returns its type and arguments.
+        Returns (None, "") if the line is not a block marker.
         """
         if line == "}":
             return "}", ""
@@ -159,9 +160,9 @@ def parse_scene(file: Path) -> ParsedScene:
 
     def peek_kind():
         """
-            Returns the block type of the current unprocessed line
-            without advancing the index.
-            Returns None if no block marker is found or the file has ended.
+        Returns the block type of the current unprocessed line
+        without advancing the index.
+        Returns None if no block marker is found or the file has ended.
         """
         if index < len(lines):
             return marker(lines[index][1])[0]
@@ -169,9 +170,9 @@ def parse_scene(file: Path) -> ParsedScene:
 
     def consume(expected):
         """
-            Validates the expected block marker, advances the index,
-            and returns its arguments.
-            Raises ValueError if the expected marker is not found.
+        Validates the expected block marker, advances the index,
+        and returns its arguments.
+        Raises ValueError if the expected marker is not found.
         """
         nonlocal index
 
@@ -184,10 +185,10 @@ def parse_scene(file: Path) -> ParsedScene:
 
     def parse_nodes(stop_markers):
         """
-            Recursively parses scene nodes until a stopping marker
-            or the end of the file is reached.
+        Recursively parses scene nodes until a stopping marker
+        or the end of the file is reached.
 
-            Returns the parsed nodes without consuming the stopping marker.
+        Returns the parsed nodes without consuming the stopping marker.
         """
         nonlocal index
         nodes = []
@@ -212,18 +213,14 @@ def parse_scene(file: Path) -> ParsedScene:
                     else_branch = parse_nodes({"}"})
                     consume("}")
 
-                nodes.append(
-                    IfBlock(args, then_branch, else_branch)
-                )
+                nodes.append(IfBlock(args, then_branch, else_branch))
 
             elif kind == "rand":
                 branches = []
 
                 while True:
                     body = parse_nodes({"rand", "endrand"})
-                    branches.append(
-                        RandBranch(args.split(), body)
-                    )
+                    branches.append(RandBranch(args.split(), body))
 
                     if peek_kind() == "endrand":
                         consume("endrand")
@@ -234,19 +231,13 @@ def parse_scene(file: Path) -> ParsedScene:
                 nodes.append(RandBlock(branches))
 
             elif kind is not None:
-                raise ValueError(
-                    f"Unexpected block {line} at {file}:{lineno}"
-                )
+                raise ValueError(f"Unexpected block {line} at {file}:{lineno}")
 
             elif m := CMD_RE.match(line):
-                nodes.append(
-                    Command(m["command"].lower(), m["args"].split())
-                )
+                nodes.append(Command(m["command"].lower(), m["args"].split()))
 
             elif m := DIALOGUE_RE.match(line):
-                nodes.append(
-                    Command(DIALOGUE, [m["speaker"], m["text"]])
-                )
+                nodes.append(Command(DIALOGUE, [m["speaker"], m["text"]]))
 
             else:
                 print(f"Forgotten line {lineno} in {file}: {line}")

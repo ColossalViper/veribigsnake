@@ -118,5 +118,3 @@ def to_str(e: BSExp | Cond) -> str:
         case Not(arg):
             return f"not {_wrap(arg, BinOp)}"
     raise TypeError(f"not an expression: {e!r}")
-
-
