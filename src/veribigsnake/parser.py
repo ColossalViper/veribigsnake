@@ -8,12 +8,20 @@ from pathlib import Path
 from pprint import pprint
 
 from .expression import (
+    BinOp,
     Branch,
     BSExp,
+    Card,
+    Cond,
+    Const,
+    Fail,
+    Flag,
+    Not,
     Prim,
     Seq,
     Skip,
     Star,
+    Test,
     to_str,
 )
 from .primitives import (
