@@ -1,3 +1,4 @@
+from __future__ import annotations
 import argparse
 import re
 from collections import defaultdict
@@ -25,88 +26,258 @@ from .primitives import (
     DIALOGUE,
     PRIMITIVES_TO_KEEP,
 )
+from pprint import pprint
 
 
 @dataclass
-class Command:
+class IfBlock:
     """
-    Dataclass for a command in a scene file
-
-    It has a name and a list of arguments.
+    Represents a conditional block with a condition,
+    a then-branch, and an optional else-branch.
     """
+    condition: str
+    then_branch: list[SceneNode] = field(default_factory=list)
+    else_branch: list[SceneNode] | None = None
 
-    name: str
+
+@dataclass
+class RandBranch:
+    """
+    Represents an individual random branch containing
+    its arguments and a list of scene nodes.
+    """
     args: list[str] = field(default_factory=list)
+    body: list[SceneNode] = field(default_factory=list)
 
 
-# TODO we might need a more abstract class than Command, to keep the conditions for {If {Goals and so on.
+@dataclass
+class RandBlock:
+    """
+    Represents a random block containing a list
+    of alternative random branches.
+    """
+    branches: list[RandBranch] = field(default_factory=list)
 
 
 @dataclass
 class ParsedScene:
     """
-    Dataclass for parsed scene file contents
+    Represents a parsed scene containing the original file content
+    and a list of scene nodes.
     """
-
-    # TODO not necessary, just to have a placeholder for now
     content: str
-
-    # List of the lines in the scene file
+    nodes: list[SceneNode] = field(default_factory=list)
+    # TODO: Remove this compatibility view after build_scene_regex() uses nodes directly.
     commands: list[Command] = field(default_factory=list)
+
+@dataclass
+class Command:
+    """
+    Represents a command or dialogue in a scene file,
+    containing a name and a list of arguments.
+    """
+    name: str
+    args: list[str] = field(default_factory=list)
+
+# A scene node can be a command, a conditional block, or a random block.
+SceneNode = Command | IfBlock | RandBlock
+
+# TODO Extend SceneNode to support Goal blocks.
 
 
 # TODO we might need to define a class for our regular expression that can be built from the parsed scenes. Our own data structure
 
 # Regex for parser
+# Matches dialogue lines and extracts the speaker and dialogue text.
 DIALOGUE_RE = re.compile(r"^(?P<speaker>\w+)\s*:\s*(?P<text>.*)$")
+# Matches command lines and extracts the command name and its arguments.
 CMD_RE = re.compile(r"^\+\s*(?P<command>\w+)\s*(?P<args>.*)$")
+# Matches block declarations (If, Else, Rand, EndRand)
+# and extracts the block type and its arguments. "kind" refers to the type of block being parsed.
+BLOCK_RE = re.compile(r"^\{\s*(?P<kind>\w+)\s*(?P<args>.*)$")
 
+
+# TODO We want to give a name to all the primitives (either here or in parser)
+# Both for parsing the scene files (case insensitive) and for the names of the primitives in the regular expression
+# TODO we might want to give arguments to the primitives
+CMD_NEWSCENE = "newscene"
+CMD_CARDADD = "cardadd"
+CMD_CARDREMOVE = "cardremove"
+CMD_SETFLAG = "setflag"
+CMD_ADDFLAG = "addflag"
+CMD_CHANGEBACK = "changeback"
+DIALOGUE = "dialogue"  # TODO we will need to parse dialogue lines into a primitive like dialogue(speaker, text) or something like that
+
+# TODO addCard and cardAdd
+
+# TODO gotomenu is a 0
+
+# TODO {Goal : for later
+# TODO {Actions : not used anymore, might not be necessary to parse
+# TODO {EndText : not used anymore, might not be necessary to parse
+
+
+# TODO We want to define a set of primitives (game commands) we are interested on. The rest of them we can ignore when building the regular expression.
+# This will be used when building the regex, we include every primitive in parsing
+PRIMITIVES_TO_KEEP = {
+    CMD_NEWSCENE,
+    CMD_CARDADD,
+    CMD_CARDREMOVE,
+    CMD_SETFLAG,
+    # We will not look at these ones, probably:
+    # CMD_CHANGEBACK,
+    # DIALOGUE,
+}
 
 def parse_scene(file: Path) -> ParsedScene:
     """
-    Parse a single file.
-
-    This function should look like
-    - bigsnake/Main.gdt line 215.
-    - bigsnake/Main.gdt: parse_action in line 421.
-    - bigsnake/Main.gdt: parse_condition in line 481 and parse_cond_rec in line 498.
-
-    Should return a ParsedScene object for each file. We still need to decide what to put in it.
+        Parses a scene file into a ParsedScene object, preserving
+        commands, dialogues, conditional blocks, and random branches.
     """
     parsed = ParsedScene(content=file.read_text())
-    # For every line in the file
-    for lineno, line in enumerate(parsed.content.splitlines(), 1):
-        line = line.strip()
-        if m := CMD_RE.match(line):
-            cmd_name = m["command"].lower()
-            cmd_args = m["args"].split()
-            parsed.commands.append(
-                Command(
-                    name=cmd_name,
-                    args=cmd_args,
+
+    lines = [
+        (n, line.strip())
+        for n, line in enumerate(parsed.content.splitlines(), 1)
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+    index = 0
+
+    def marker(line):
+        """
+            Identifies a block marker and returns its type and arguments.
+            Returns (None, "") if the line is not a block marker.
+        """
+        if line == "}":
+            return "}", ""
+
+        if m := BLOCK_RE.match(line):
+            return m["kind"].lower(), m["args"].strip()
+
+        return None, ""
+
+    def peek_kind():
+        """
+            Returns the block type of the current unprocessed line
+            without advancing the index.
+            Returns None if no block marker is found or the file has ended.
+        """
+        if index < len(lines):
+            return marker(lines[index][1])[0]
+        return None
+
+    def consume(expected):
+        """
+            Validates the expected block marker, advances the index,
+            and returns its arguments.
+            Raises ValueError if the expected marker is not found.
+        """
+        nonlocal index
+
+        if peek_kind() != expected:
+            raise ValueError(f"Expected {expected} in {file}")
+
+        _, args = marker(lines[index][1])
+        index += 1
+        return args
+
+    def parse_nodes(stop_markers):
+        """
+            Recursively parses scene nodes until a stopping marker
+            or the end of the file is reached.
+
+            Returns the parsed nodes without consuming the stopping marker.
+        """
+        nonlocal index
+        nodes = []
+
+        while index < len(lines):
+            lineno, line = lines[index]
+            kind, args = marker(line)
+
+            if kind in stop_markers:
+                break
+
+            index += 1
+
+            if kind == "if":
+                then_branch = parse_nodes({"}"})
+                consume("}")
+
+                else_branch = None
+
+                if peek_kind() == "else":
+                    consume("else")
+                    else_branch = parse_nodes({"}"})
+                    consume("}")
+
+                nodes.append(
+                    IfBlock(args, then_branch, else_branch)
                 )
-            )
-        elif line.startswith("#"):
-            continue
-        elif line.startswith(("{", "}")):
-            # Read block until closing brace, but don't parse it yet
-            # TODO
-            pass
-        elif m := DIALOGUE_RE.match(line):
-            parsed.commands.append(
-                Command(
-                    name=DIALOGUE,
-                    args=[m["speaker"], m["text"]],
+
+            elif kind == "rand":
+                branches = []
+
+                while True:
+                    body = parse_nodes({"rand", "endrand"})
+                    branches.append(
+                        RandBranch(args.split(), body)
+                    )
+
+                    if peek_kind() == "endrand":
+                        consume("endrand")
+                        break
+
+                    args = consume("rand")
+
+                nodes.append(RandBlock(branches))
+
+            elif kind is not None:
+                raise ValueError(
+                    f"Unexpected block {line} at {file}:{lineno}"
                 )
-            )
-        elif not line:
-            # TODO
-            continue
-        else:
-            print(f"Forgotten line {lineno} in {file}: {line}")
-            # TODO there shouldnt be any forgotten lines, but for now we will just print them and continue.
-            # TODO at the end this should be an error:
-            # raise ValueError(f"Invalid line {lineno} in {file}: {line}")
+
+            elif m := CMD_RE.match(line):
+                nodes.append(
+                    Command(m["command"].lower(), m["args"].split())
+                )
+
+            elif m := DIALOGUE_RE.match(line):
+                nodes.append(
+                    Command(DIALOGUE, [m["speaker"], m["text"]])
+                )
+
+            else:
+                print(f"Forgotten line {lineno} in {file}: {line}")
+
+        return nodes
+
+    parsed.nodes = parse_nodes(set())
+
+    # TODO temporary method to support legacy ParsedScene object.
+    # To remove once parser.build_scene_regex() method is updated to support the new ParsedScene object
+    def flatten_commands(nodes: list[SceneNode]) -> list[Command]:
+        """
+        Build the legacy flat command view used by build_scene_regex().
+
+        Remove this helper and ParsedScene.commands when build_scene_regex()
+        is updated to preserve block structure while building expressions.
+        """
+        commands = []
+        for node in nodes:
+            if isinstance(node, Command):
+                commands.append(node)
+            elif isinstance(node, IfBlock):
+                commands.extend(flatten_commands(node.then_branch))
+                if node.else_branch is not None:
+                    commands.extend(flatten_commands(node.else_branch))
+            elif isinstance(node, RandBlock):
+                for branch in node.branches:
+                    commands.extend(flatten_commands(branch.body))
+        return commands
+
+    parsed.commands = flatten_commands(parsed.nodes)
     return parsed
 
 
@@ -189,6 +360,12 @@ def parser(
             print(f"  {cmd.name} {' '.join(cmd.args)}")
         print("-" * 20)
 
+    # Outputing parsed output
+    print("ParsedScene object:")
+    for file, parsed_f in parsing_output.items():
+        print(f"Parsed {file}:")
+        pprint(parsed_f.nodes)
+    print()
     # Parsing Phase 2 - Build the regular expression
     game_bsexp = build_regex(parsing_output, entrypoint_path)
 
