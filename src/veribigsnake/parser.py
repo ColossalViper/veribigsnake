@@ -8,20 +8,12 @@ from pathlib import Path
 from pprint import pprint
 
 from .expression import (
-    BinOp,
     Branch,
     BSExp,
-    Card,
-    Cond,
-    Const,
-    Fail,
-    Flag,
-    Not,
     Prim,
     Seq,
     Skip,
     Star,
-    Test,
     to_str,
 )
 from .primitives import (
@@ -64,14 +56,29 @@ class RandBlock:
 
 
 @dataclass
+class Goal:
+    """
+    Represents a goal with an optional ID, a description,
+    a condition, and commands executed upon success.
+    """
+
+    id: str | None
+    description: str
+    condition: str
+    success: list[Command] = field(default_factory=list)
+
+
+@dataclass
 class ParsedScene:
     """
-    Represents a parsed scene containing the original file content
-    and a list of scene nodes.
+    Represents a parsed scene containing the original file content,
+    a list of scene nodes, and all goals declared within the scene.
     """
 
     content: str
     nodes: list[SceneNode] = field(default_factory=list)
+    goals: list[Goal] = field(default_factory=list)
+
     # TODO: Remove this compatibility view after build_scene_regex() uses nodes directly.
     commands: list[Command] = field(default_factory=list)
 
@@ -87,10 +94,8 @@ class Command:
     args: list[str] = field(default_factory=list)
 
 
-# A scene node can be a command, a conditional block, or a random block.
-SceneNode = Command | IfBlock | RandBlock
-
-# TODO Extend SceneNode to support Goal blocks.
+# A scene node can be a command, a conditional block, a random block or a goal.
+SceneNode = Command | IfBlock | RandBlock | Goal
 
 
 # TODO we might need to define a class for our regular expression that can be built from the parsed scenes. Our own data structure
@@ -100,7 +105,8 @@ SceneNode = Command | IfBlock | RandBlock
 DIALOGUE_RE = re.compile(r"^(?P<speaker>\w+)\s*:\s*(?P<text>.*)$")
 # Matches command lines and extracts the command name and its arguments.
 CMD_RE = re.compile(r"^\+\s*(?P<command>\w+)\s*(?P<args>.*)$")
-# Matches block declarations (If, Else, Rand, EndRand)
+
+# Matches block declarations (If, Else, Rand, EndRand, Goal, Condition, Success)
 # and extracts the block type and its arguments. "kind" refers to the type of block being parsed.
 BLOCK_RE = re.compile(r"^\{\s*(?P<kind>\w+)\s*(?P<args>.*)$")
 
@@ -120,7 +126,6 @@ DIALOGUE = "dialogue"  # TODO we will need to parse dialogue lines into a primit
 
 # TODO gotomenu is a 0
 
-# TODO {Goal : for later
 # TODO {Actions : not used anymore, might not be necessary to parse
 # TODO {EndText : not used anymore, might not be necessary to parse
 
@@ -141,7 +146,8 @@ PRIMITIVES_TO_KEEP = {
 def parse_scene(file: Path) -> ParsedScene:
     """
     Parses a scene file into a ParsedScene object, preserving
-    commands, dialogues, conditional blocks, and random branches.
+    commands, dialogues, conditional blocks, random branches,
+    and goals.
     """
     parsed = ParsedScene(content=file.read_text())
 
@@ -191,6 +197,52 @@ def parse_scene(file: Path) -> ParsedScene:
         index += 1
         return args
 
+    def parse_goal(goal_id: str) -> Goal:
+        """
+        Parses a goal block, including its description,
+        condition, and success commands.
+        """
+        nonlocal index
+
+        # Read the description
+        if index >= len(lines) or peek_kind() is not None:
+            raise ValueError(f"Missing goal description in {file}")
+
+        description = lines[index][1]
+        index += 1
+
+        # Read the condition
+        condition = consume("condition")
+
+        if not condition.endswith("}"):
+            raise ValueError(f"Invalid goal condition in {file}")
+
+        condition = condition.removesuffix("}").strip()
+
+        # Read the success block
+        consume("success")
+        success = []
+
+        while index < len(lines) and peek_kind() != "}":
+            lineno, line = lines[index]
+
+            if m := CMD_RE.match(line):
+                success.append(Command(m["command"].lower(), m["args"].split()))
+            else:
+                raise ValueError(f"Invalid success command at {file}:{lineno}")
+
+            index += 1
+
+        consume("}")  # Close Success block
+        consume("}")  # Close Goal block
+
+        return Goal(
+            id=goal_id or None,
+            description=description,
+            condition=condition,
+            success=success,
+        )
+
     def parse_nodes(stop_markers):
         """
         Recursively parses scene nodes until a stopping marker
@@ -237,6 +289,15 @@ def parse_scene(file: Path) -> ParsedScene:
                     args = consume("rand")
 
                 nodes.append(RandBlock(branches))
+
+            elif kind == "goal":
+                goal = parse_goal(args)
+
+                # Preserve the goal's position in the scene hierarchy.
+                nodes.append(goal)
+
+                # Maintain a scene-level list of all goals.
+                parsed.goals.append(goal)
 
             elif kind is not None:
                 raise ValueError(f"Unexpected block {line} at {file}:{lineno}")
@@ -361,10 +422,14 @@ def parser(
 
     # Outputing parsed output
     print("ParsedScene object:")
-    for file, parsed_f in parsing_output.items():
-        print(f"Parsed {file}:")
+    for f, parsed_f in parsing_output.items():
+        print(f"Parsed {f}:")
         pprint(parsed_f.nodes)
+
+        print("Scene goals:")
+        pprint(parsed_f.goals)
     print()
+
     # Parsing Phase 2 - Build the regular expression
     game_bsexp = build_regex(parsing_output, entrypoint_path)
 
