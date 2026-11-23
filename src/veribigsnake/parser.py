@@ -1,25 +1,44 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import re
-from collections import defaultdict
 from dataclasses import dataclass, field
+from functools import reduce
 from pathlib import Path
 from pprint import pprint
 
 from .expression import (
+    BinOp,
     Branch,
     BSExp,
+    Card,
+    Cond,
+    Const,
+    DeckCard,
+    Flag,
+    If,
+    IfElse,
+    Noise,
+    Not,
     Prim,
     Seq,
     Skip,
-    Star,
+    While,
+    simplify,
     to_str,
 )
 from .primitives import (
     DIALOGUE,
     PRIMITIVES_TO_KEEP,
 )
+
+N_DECKS = 4
+N_TOP_CARDS = 3
+
+##########################
+### Scene File Parsing ###
+##########################
 
 
 @dataclass
@@ -109,38 +128,6 @@ CMD_RE = re.compile(r"^\+\s*(?P<command>\w+)\s*(?P<args>.*)$")
 # Matches block declarations (If, Else, Rand, EndRand, Goal, Condition, Success)
 # and extracts the block type and its arguments. "kind" refers to the type of block being parsed.
 BLOCK_RE = re.compile(r"^\{\s*(?P<kind>\w+)\s*(?P<args>.*)$")
-
-
-# TODO We want to give a name to all the primitives (either here or in parser)
-# Both for parsing the scene files (case insensitive) and for the names of the primitives in the regular expression
-# TODO we might want to give arguments to the primitives
-CMD_NEWSCENE = "newscene"
-CMD_CARDADD = "cardadd"
-CMD_CARDREMOVE = "cardremove"
-CMD_SETFLAG = "setflag"
-CMD_ADDFLAG = "addflag"
-CMD_CHANGEBACK = "changeback"
-DIALOGUE = "dialogue"  # TODO we will need to parse dialogue lines into a primitive like dialogue(speaker, text) or something like that
-
-# TODO addCard and cardAdd
-
-# TODO gotomenu is a 0
-
-# TODO {Actions : not used anymore, might not be necessary to parse
-# TODO {EndText : not used anymore, might not be necessary to parse
-
-
-# TODO We want to define a set of primitives (game commands) we are interested on. The rest of them we can ignore when building the regular expression.
-# This will be used when building the regex, we include every primitive in parsing
-PRIMITIVES_TO_KEEP = {
-    CMD_NEWSCENE,
-    CMD_CARDADD,
-    CMD_CARDREMOVE,
-    CMD_SETFLAG,
-    # We will not look at these ones, probably:
-    # CMD_CHANGEBACK,
-    # DIALOGUE,
-}
 
 
 def parse_scene(file: Path) -> ParsedScene:
@@ -314,71 +301,223 @@ def parse_scene(file: Path) -> ParsedScene:
         return nodes
 
     parsed.nodes = parse_nodes(set())
-
-    # TODO temporary method to support legacy ParsedScene object.
-    # To remove once parser.build_scene_regex() method is updated to support the new ParsedScene object
-    def flatten_commands(nodes: list[SceneNode]) -> list[Command]:
-        """
-        Build the legacy flat command view used by build_scene_regex().
-
-        Remove this helper and ParsedScene.commands when build_scene_regex()
-        is updated to preserve block structure while building expressions.
-        """
-        commands = []
-        for node in nodes:
-            if isinstance(node, Command):
-                commands.append(node)
-            elif isinstance(node, IfBlock):
-                commands.extend(flatten_commands(node.then_branch))
-                if node.else_branch is not None:
-                    commands.extend(flatten_commands(node.else_branch))
-            elif isinstance(node, RandBlock):
-                for branch in node.branches:
-                    commands.extend(flatten_commands(branch.body))
-        return commands
-
-    parsed.commands = flatten_commands(parsed.nodes)
     return parsed
+
+
+###########################
+### Game Regex Building ###
+###########################
+
+# Regex for parsing conditions: matches condition atoms (flags, deck cards, etc.)
+COND_ATOM_RE = re.compile(r"[\w&:]+")
+
+# Mapping of AST operator types to their string representations for conditions.
+COND_OPS: dict[type[ast.AST], str] = {
+    ast.And: "and",
+    ast.Or: "or",
+    ast.Add: "+",
+    ast.Sub: "-",
+    ast.Mult: "*",
+    ast.Div: "/",
+    ast.Mod: "%",
+    ast.MatMult: "rand",
+    ast.Eq: "==",
+    ast.NotEq: "!=",
+    ast.Lt: "<",
+    ast.LtE: "<=",
+    ast.Gt: ">",
+    ast.GtE: ">=",
+}
+
+
+def _parse_atom(tok: str) -> Cond:
+    """Parses a single atom into a Cond."""
+
+    kind, _, name = tok.partition(":")
+    if tok == "true":
+        return Const(True)
+    if tok == "&noise":
+        return Noise()
+    if kind == "flag":
+        return Flag(name)
+    if kind == "deck":
+        return DeckCard(int(name))
+    if name and kind in {"0", "1", "2", "3"}:
+        return Card(name, deck=int(kind))
+    return Card(tok)
+
+
+def parse_condition(condition: str) -> Cond:
+    """
+    Parses a condition string (`{If ...` / `{Condition ...}`) into a Cond,
+    using Python's `ast` for standard precedence.
+    """
+
+    atoms: list[Cond] = []
+
+    def to_placeholder(m: re.Match) -> str:
+        tok = m[0]
+        if tok in ("and", "or", "not") or tok.isdigit():
+            return tok
+        if tok == "rand":
+            return "@"
+        atoms.append(_parse_atom(tok))
+        return f"_{len(atoms) - 1}"
+
+    # Replace condition atoms with placeholders and store them in `atoms`.
+    src = COND_ATOM_RE.sub(to_placeholder, condition.replace("}", ""))
+
+    # Parse the modified source into an AST expression
+    expr = ast.parse(src.strip(), mode="eval").body, atoms
+
+    # Convert the AST expression into a Cond
+    cond = _cond_from_ast(*expr)
+
+    return cond
+
+
+def _cond_from_ast(n: ast.expr, atoms: list[Cond]) -> Cond:
+    def f(x):
+        return _cond_from_ast(x, atoms)
+
+    match n:
+        case ast.Constant(value=int() as v):
+            return Const(v)
+        case ast.Name(id=i):
+            return atoms[int(i[1:])]
+        case ast.UnaryOp(op=ast.Not(), operand=x):
+            return Not(f(x))
+        case ast.BinOp(left=l, op=op, right=r):
+            return BinOp(COND_OPS[type(op)], f(l), f(r))
+        case ast.BoolOp(op=op, values=vs):
+            return reduce(lambda a, b: BinOp(COND_OPS[type(op)], a, b), map(f, vs))
+        case ast.Compare(left=l, ops=ops, comparators=rs):
+            # a < b < c  ->  a < b and b < c
+            terms = [l, *rs]
+            return reduce(
+                lambda a, b: BinOp("and", a, b),
+                (
+                    BinOp(COND_OPS[type(o)], f(a), f(b))
+                    for o, a, b in zip(ops, terms, terms[1:])
+                ),
+            )
+    raise ValueError(f"Unsupported condition expression: {ast.dump(n)}")
 
 
 def build_scene_regex(parsed_scene: ParsedScene) -> BSExp:
     regex = Skip()
-    for cmd in parsed_scene.commands:
-        if cmd.name in PRIMITIVES_TO_KEEP:
-            regex = Seq((regex, Prim(name=cmd.name, args=tuple(cmd.args))))
-
+    # TODO
+    for cmd in parsed_scene.nodes:
+        if isinstance(cmd, Command):
+            if cmd.name in PRIMITIVES_TO_KEEP:
+                regex = Seq((regex, Prim(name=cmd.name, args=tuple(cmd.args))))
+            else:
+                print(f"Skipping command {cmd.name}")
+        elif isinstance(cmd, IfBlock):
+            then_regex = build_scene_regex(
+                ParsedScene(content="", nodes=cmd.then_branch)
+            )
+            else_regex = (
+                build_scene_regex(ParsedScene(content="", nodes=cmd.else_branch))
+                if cmd.else_branch
+                else Skip()
+            )
+            cond = parse_condition(cmd.condition)
+            regex = Seq(
+                (
+                    regex,
+                    IfElse(cond=cond, then=then_regex, else_=else_regex),
+                )
+            )
+        elif isinstance(cmd, RandBlock):
+            branches_regex = []
+            for branch in cmd.branches:
+                branch_regex = build_scene_regex(
+                    ParsedScene(content="", nodes=branch.body)
+                )
+                branches_regex.append(branch_regex)
+            regex = Seq((regex, Branch(tuple(branches_regex))))
     return regex
 
 
 def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSExp:
     """
-    Build a regular expression from the parsed scenes.
+    Build a whole game BSExp regular expression from the parsed scenes.
+
+    first_scene ;
+    while not done:
+        player_plays;
+        (
+            if scene_1_can_play then scene_1
+            if scene_2_can_play then scene_2
+            ...
+        )
+
     """
 
+    # Get all scenes BSExp
     scenes_bsexp = {}
-    conditions_scenes_bsexp = defaultdict(lambda: Skip())
+    scenes_paths = set(parsed_scenes.keys())
+    for scene_path in scenes_paths:
+        scenes_bsexp[scene_path] = build_scene_regex(parsed_scenes[scene_path])
 
-    # Get all scenes regex
-    for scene_path, scene in parsed_scenes.items():
-        # TODO probably need to return something conditions
-        scenes_bsexp[scene_path] = build_scene_regex(scene)
+    # Scene 0 (always plays first)
+    first_scene_bsexp = scenes_bsexp[entrypoint]
 
-    # TODO Get all scenes conditions
-
-    # Introduce all the scenes in the parsed_scenes (including the entrypoint) in the regex with conditions
-    all_scene_bsexp = Skip()
-    for scene_path in scenes_bsexp:
-        guarded_scene_bsexp = Seq(
-            (
-                conditions_scenes_bsexp[scene_path],
-                scenes_bsexp[scene_path],
-            )
+    # Scene Plays (Phase 1):
+    # Any scene can be played if its flag "scene_X_can_play" is set
+    scene_paths = tuple(scenes_paths)
+    first_scene_path = scene_paths[0]
+    all_scene_bsexp: BSExp = If(
+        cond=Flag(f"scene_{first_scene_path.stem}_can_play"),
+        then=scenes_bsexp[first_scene_path],
+    )
+    for scene_path in scene_paths[1:]:
+        guarded_scene_bsexp = If(
+            cond=Flag(f"scene_{scene_path.stem}_can_play"),
+            then=scenes_bsexp[scene_path],
         )
         all_scene_bsexp = Branch((all_scene_bsexp, guarded_scene_bsexp))
-    all_scene_bsexp = Star(all_scene_bsexp)
 
-    # Introduce the entrypoint scene
-    game_bsexp = Seq((scenes_bsexp[entrypoint], all_scene_bsexp))
+    # TODO Add blanc scene (maybe not, its already one of the previous scenes)
+    # TODO Add the conflict (maybe not, its already one of the previous scenes)
+
+    # Player Plays (Phase 2):
+    # - Swap: Branch of primitives "swap(x,y)" for every combination of x,y decks with decks being 0-3 (N_DECKS=4)
+    # - Play: Sequence of primitives "play(x)" for every deck x (0-3)
+    # - Draw: Primitive "draw" (new cards are drawn)
+    swap_bsexp = Branch(
+        tuple(
+            Prim(name="swap", args=(str(x), str(y), str(z)))
+            for x in range(N_DECKS)
+            for y in range(N_TOP_CARDS)
+            for z in range(N_TOP_CARDS)
+            if y < z
+        )
+    )
+    play_bsexp = Seq(tuple(Prim(name="play", args=(str(x),)) for x in range(N_DECKS)))
+    draw_bsexp = Prim(name="draw", args=())
+    player_plays_bsexp = Seq((swap_bsexp, play_bsexp, draw_bsexp))
+
+    # End Game Condition
+    done = Flag("game_is_done")
+    not_done = Not(done)
+
+    # TODO why scene 0 is not being parsed?
+    game_bsexp = Seq(
+        (
+            first_scene_bsexp,
+            While(
+                not_done,
+                Seq(
+                    (
+                        player_plays_bsexp,
+                        all_scene_bsexp,
+                    )
+                ),
+            ),
+        ),
+    )
 
     return game_bsexp
 
@@ -409,11 +548,11 @@ def parser(
             raise ValueError(f"entrypoint {entrypoint} is not a file in {dir}")
 
         # Parse all scenes in dir
-        # TODO this is for now. After parsing all the scenes we should build the regular expression, maybe in a next block using the parsing_output
         for scene_file in dir.glob("*.txt"):
             parsing_output[scene_file] = parse_scene(scene_file)
 
     # DEBUG
+    print("ParsedScene object:")
     for f, parsed_f in parsing_output.items():
         print(f"Parsed {f}:")
         for cmd in parsed_f.commands:
@@ -428,6 +567,7 @@ def parser(
 
         print("Scene goals:")
         pprint(parsed_f.goals)
+        print("-" * 20)
     print()
 
     # Parsing Phase 2 - Build the regular expression

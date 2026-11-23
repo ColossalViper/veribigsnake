@@ -11,9 +11,26 @@ class Flag:
 
 @dataclass(frozen=True)
 class Card:
+    """`wood` (any deck played it) or `0:wood` (deck 0 played it)."""
+
     name: str
+    deck: int | None = None
 
 
+@dataclass(frozen=True)
+class DeckCard:
+    """`deck:1`: name of the card deck 1 played (string-valued)."""
+
+    deck: int
+
+
+@dataclass(frozen=True)
+class Noise:
+    """`&noise`: some played card carried a scene."""
+
+
+# TODO Idk if this is necessary
+# TODO we need to make Skip and Fail to work as True and False
 @dataclass(frozen=True)
 class Const:
     value: int | bool
@@ -31,7 +48,7 @@ class Not:
     arg: "Cond"
 
 
-Cond = Flag | Card | Const | BinOp | Not
+Cond = Flag | Card | DeckCard | Noise | Const | BinOp | Not
 
 
 # ----
@@ -39,6 +56,8 @@ Cond = Flag | Card | Const | BinOp | Not
 # ----
 
 
+# TODO maybe Skip and Fail should be different names
+# TODO maybe Skip and Fail should be True and False as well
 @dataclass(frozen=True)
 class Skip:
     pass
@@ -79,6 +98,36 @@ BSExp = Skip | Fail | Prim | Test | Seq | Branch | Star
 
 
 # ----
+# Macros
+# ----
+
+
+def If(cond: Cond, then: BSExp) -> BSExp:
+    """if c then p  =  [c] ; p"""
+    return Seq((Test(cond), then))
+
+
+def IfElse(cond: Cond, then: BSExp, else_: BSExp | None = None) -> BSExp:
+    """if c then p else q  =  [c] ; p + [not c] ; q"""
+    return Branch(
+        (
+            Seq((Test(cond), then)),
+            Seq((Test(Not(cond)), Skip() if else_ is None else else_)),
+        ),
+    )
+
+
+def While(cond: Cond, body: BSExp) -> BSExp:
+    """while c do p  =  ([c] ; p)* ; [not c]"""
+    return Seq(
+        (
+            Star(Seq((Test(cond), body))),
+            Test(Not(cond)),
+        )
+    )
+
+
+# ----
 # Pretty printing BS Regular Expression.
 #
 # Precedence: * > ; > +
@@ -108,9 +157,15 @@ def to_str(e: BSExp | Cond) -> str:
         case Star(body):
             return f"{_wrap(body, Seq, Branch)}*"
         case Flag(name):
-            return f"flag:{name}"
-        case Card(name):
-            return name
+            # TODO what better?
+            # return f"flag:{name}"
+            return f"flag({name})"
+        case Card(name, deck):
+            return name if deck is None else f"{deck}:{name}"
+        case DeckCard(deck):
+            return f"deck:{deck}"
+        case Noise():
+            return "&noise"
         case Const(value):
             return str(value).lower()
         case BinOp(op, left, right):
