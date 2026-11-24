@@ -6,40 +6,10 @@ from pathlib import Path
 
 from .expression import Branch, BSExp, Flag, If, IfElse, Not, Prim, Seq, Skip, While
 from .primitives import PRIMITIVES_TO_KEEP
-from .scene import Command, IfBlock, ParsedScene, RandBlock, SceneNode
+from .scene import Command, Goal, IfBlock, ParsedScene, RandBlock, SceneNode
 
 N_DECKS = 4
 N_TOP_CARDS = 3
-
-
-def build_scene_regex(nodes: list[SceneNode]) -> BSExp:
-    regex = Skip()
-    # TODO
-    for cmd in nodes:
-        if isinstance(cmd, Command):
-            if cmd.name in PRIMITIVES_TO_KEEP:
-                regex = Seq((regex, Prim(name=cmd.name, args=tuple(cmd.args))))
-            else:
-                print(f"Skipping command {cmd.name}")
-        elif isinstance(cmd, IfBlock):
-            then_regex = build_scene_regex(cmd.then_branch)
-            else_regex = (
-                build_scene_regex(cmd.else_branch) if cmd.else_branch else Skip()
-            )
-            cond = cmd.condition
-            regex = Seq(
-                (
-                    regex,
-                    IfElse(cond=cond, then=then_regex, else_=else_regex),
-                )
-            )
-        elif isinstance(cmd, RandBlock):
-            branches_regex = []
-            for branch in cmd.branches:
-                branch_regex = build_scene_regex(branch.body)
-                branches_regex.append(branch_regex)
-            regex = Seq((regex, Branch(tuple(branches_regex))))
-    return regex
 
 
 def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSExp:
@@ -60,6 +30,39 @@ def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSE
     # Get all scenes BSExp
     scenes_bsexp = {}
     scenes_paths = set(parsed_scenes.keys())
+    goals = []
+
+    def build_scene_regex(nodes: list[SceneNode]) -> BSExp:
+        regex = Skip()
+        for cmd in nodes:
+            if isinstance(cmd, Command):
+                if cmd.name in PRIMITIVES_TO_KEEP:
+                    regex = Seq((regex, Prim(name=cmd.name, args=tuple(cmd.args))))
+                else:
+                    print(f"Skipping command {cmd.name}")
+            elif isinstance(cmd, IfBlock):
+                then_regex = build_scene_regex(cmd.then_branch)
+                else_regex = (
+                    build_scene_regex(cmd.else_branch) if cmd.else_branch else Skip()
+                )
+                cond = cmd.condition
+                regex = Seq(
+                    (
+                        regex,
+                        IfElse(cond=cond, then=then_regex, else_=else_regex),
+                    )
+                )
+            elif isinstance(cmd, RandBlock):
+                branches_regex = []
+                for branch in cmd.branches:
+                    branch_regex = build_scene_regex(branch.body)
+                    branches_regex.append(branch_regex)
+                regex = Seq((regex, Branch(tuple(branches_regex))))
+            elif isinstance(cmd, Goal):
+                goals.append(cmd)
+
+        return regex
+
     for scene_path in scenes_paths:
         scenes_bsexp[scene_path] = build_scene_regex(parsed_scenes[scene_path].nodes)
 
@@ -80,9 +83,6 @@ def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSE
             then=scenes_bsexp[scene_path],
         )
         all_scene_bsexp = Branch((all_scene_bsexp, guarded_scene_bsexp))
-
-    # TODO Add blanc scene (maybe not, its already one of the previous scenes)
-    # TODO Add the conflict (maybe not, its already one of the previous scenes)
 
     # Player Plays (Phase 2):
     # - Swap: Branch of primitives "swap(x,y)" for every combination of x,y decks with decks being 0-3 (N_DECKS=4)
@@ -105,7 +105,8 @@ def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSE
     done = Flag("game_is_done")
     not_done = Not(done)
 
-    # TODO why scene 0 is not being parsed?
+    # TODO have to get goals to BSExp
+
     game_bsexp = Seq(
         (
             first_scene_bsexp,

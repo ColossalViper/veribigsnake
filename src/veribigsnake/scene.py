@@ -58,21 +58,6 @@ class Goal:
 
 
 @dataclass
-class ParsedScene:
-    """
-    Represents a parsed scene containing the original file content,
-    a list of scene nodes, and all goals declared within the scene.
-    """
-
-    content: str
-    nodes: list[SceneNode] = field(default_factory=list)
-    goals: list[Goal] = field(default_factory=list)
-
-    # TODO: Remove this compatibility view after build_scene_regex() uses nodes directly.
-    commands: list[Command] = field(default_factory=list)
-
-
-@dataclass
 class Command:
     """
     Represents a command or dialogue in a scene file,
@@ -87,14 +72,23 @@ class Command:
 SceneNode = Command | IfBlock | RandBlock | Goal
 
 
-# TODO we might need to define a class for our regular expression that can be built from the parsed scenes. Our own data structure
+@dataclass
+class ParsedScene:
+    """
+    Represents a parsed scene containing the original file content,
+    a list of scene nodes, and all goals declared within the scene.
+    """
+
+    content: str
+    nodes: list[SceneNode] = field(default_factory=list)
+    goals: list[Goal] = field(default_factory=list)
+
 
 # Regex for parser
 # Matches dialogue lines and extracts the speaker and dialogue text.
 DIALOGUE_RE = re.compile(r"^(?P<speaker>\w+)\s*:\s*(?P<text>.*)$")
 # Matches command lines and extracts the command name and its arguments.
 CMD_RE = re.compile(r"^\+\s*(?P<command>\w+)\s*(?P<args>.*)$")
-
 # Matches block declarations (If, Else, Rand, EndRand, Goal, Condition, Success)
 # and extracts the block type and its arguments. "kind" refers to the type of block being parsed.
 BLOCK_RE = re.compile(r"^\{\s*(?P<kind>\w+)\s*(?P<args>.*)$")
