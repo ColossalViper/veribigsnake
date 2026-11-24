@@ -37,14 +37,6 @@ def parser(
         for scene_file in dir.glob("*.txt"):
             parsing_output[scene_file] = parse_scene(scene_file)
 
-    # DEBUG, REMOVE
-    print("ParsedScene object:")
-    for f, parsed_f in parsing_output.items():
-        print(f"Parsed {f}:")
-        for cmd in parsed_f.commands:
-            print(f"  {cmd.name} {' '.join(cmd.args)}")
-        print("-" * 20)
-
     # Outputing parsed output
     print("ParsedScene object:")
     for f, parsed_f in parsing_output.items():
