@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .expression import Branch, BSExp, Flag, If, IfElse, Not, Prim, Seq, Skip, While
 from .primitives import PRIMITIVES_TO_KEEP
-from .scene import Command, IfBlock, ParsedScene, RandBlock, SceneNode, parse_condition
+from .scene import Command, IfBlock, ParsedScene, RandBlock, SceneNode
 
 N_DECKS = 4
 N_TOP_CARDS = 3
@@ -26,7 +26,7 @@ def build_scene_regex(nodes: list[SceneNode]) -> BSExp:
             else_regex = (
                 build_scene_regex(cmd.else_branch) if cmd.else_branch else Skip()
             )
-            cond = parse_condition(cmd.condition)
+            cond = cmd.condition
             regex = Seq(
                 (
                     regex,

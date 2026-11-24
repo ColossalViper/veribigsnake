@@ -1,3 +1,5 @@
+"""Scene files parser into the whole game BSExp."""
+
 from __future__ import annotations
 
 import argparse
@@ -6,9 +8,7 @@ from pprint import pprint
 
 from .expression import BSExp, simplify, to_str
 from .game_regex import build_regex
-from .scene import parse_condition, parse_scene  # noqa: F401  (re-exported for tests)
-
-# TODO we can ignore those files/scenes that are never accessed from the entrypoint
+from .scene import parse_scene
 
 
 def parser(
@@ -37,7 +37,7 @@ def parser(
         for scene_file in dir.glob("*.txt"):
             parsing_output[scene_file] = parse_scene(scene_file)
 
-    # DEBUG
+    # DEBUG, REMOVE
     print("ParsedScene object:")
     for f, parsed_f in parsing_output.items():
         print(f"Parsed {f}:")
@@ -61,6 +61,7 @@ def parser(
 
     # Parsing Phase 3 - Simplify the regular expression (maybe remove 1;1, etc.)
     # TODO simplify the regular expression
+    game_bsexp = simplify(game_bsexp)
 
     return game_bsexp
 

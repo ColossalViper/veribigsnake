@@ -1,3 +1,5 @@
+"""BSExp expressions: Cond and BSExp dataclasses."""
+
 from dataclasses import dataclass
 
 
@@ -173,3 +175,52 @@ def to_str(e: BSExp | Cond) -> str:
         case Not(arg):
             return f"not {_wrap(arg, BinOp)}"
     raise TypeError(f"not an expression: {e!r}")
+
+
+# ----
+# Simplification (KAT identities), bottom-up
+# ----
+
+
+def simplify(e: BSExp) -> BSExp:
+    """1;e = e,  0;e = 0,  e+0 = e,  e+e = e,  1* = 0* = 1,  (e*)* = e*, flatten ; and +."""
+    match e:
+        case Seq(items):
+            flat = []
+            for i in map(simplify, items):
+                if isinstance(i, Fail):
+                    return Fail()
+                flat.extend(
+                    i.items
+                    if isinstance(i, Seq)
+                    else ()
+                    if isinstance(i, Skip)
+                    else (i,)
+                )
+            return (
+                Skip() if not flat else flat[0] if len(flat) == 1 else Seq(tuple(flat))
+            )
+        case Branch(items):
+            flat = []
+            for i in map(simplify, items):
+                flat.extend(
+                    i.items
+                    if isinstance(i, Branch)
+                    else ()
+                    if isinstance(i, Fail)
+                    else (i,)
+                )
+            flat = list(dict.fromkeys(flat))  # dedupe, keep order
+            return (
+                Fail()
+                if not flat
+                else flat[0]
+                if len(flat) == 1
+                else Branch(tuple(flat))
+            )
+        case Star(body):
+            body = simplify(body)
+            if isinstance(body, (Skip, Fail)):
+                return Skip()
+            return body if isinstance(body, Star) else Star(body)
+    return e

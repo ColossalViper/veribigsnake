@@ -1,3 +1,5 @@
+"""Primitives used in the game"""
+
 # TODO We want to give a name to all the primitives (either here or in parser)
 # Both for parsing the scene files (case insensitive) and for the names of the primitives in the regular expression
 # TODO we might want to give arguments to the primitives
