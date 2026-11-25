@@ -1,4 +1,4 @@
-"""BSExp conditions parsing: text condition -> Cond expressions."""
+"""Condition text (`{If ...`, `{Condition ...}`) -> Cond."""
 
 from __future__ import annotations
 

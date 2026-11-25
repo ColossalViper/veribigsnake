@@ -2,6 +2,7 @@
 
 - [Project guide](docs/ProjectGuide.pdf)
 - [Project proposal](docs/proposal/BS_Prelim_Logic_Project_Proposal.pdf)
+- [Parser docs](docs/parser/parser_docs.md)
 
 ## Repo structure
 
@@ -37,6 +38,17 @@ uv run veribigsnake-parser # run parser main
 uv run pytest              # run tests
 uv run ruff format         # format code
 uv run ruff check --fix    # lint (and autofix)
+```
+
+## Run the parser
+
+See [parser docs](docs/parser/parser_docs.md).
+
+```sh
+uv run veribigsnake-parser --dir <scenes_dir> --entrypoint <first_scene.txt>
+uv run veribigsnake-parser --file <scene.txt>
+# e.g.
+uv run veribigsnake-parser --dir bigsnake/tutorial/scenes/ --entrypoint start.txt
 ```
 
 ## Dependencies

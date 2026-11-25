@@ -1,4 +1,4 @@
-"""Game regex building: SceneNode trees -> BSExp."""
+"""Phase 2: ParsedScenes -> BSExp (single scene, and whole game)."""
 
 from __future__ import annotations
 

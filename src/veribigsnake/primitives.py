@@ -1,4 +1,4 @@
-"""Primitives used in the game"""
+"""Game command names + PRIMITIVES_TO_KEEP (commands kept in the BSExp)."""
 
 # TODO We want to give a name to all the primitives (either here or in parser)
 # Both for parsing the scene files (case insensitive) and for the names of the primitives in the regular expression

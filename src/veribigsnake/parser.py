@@ -1,4 +1,4 @@
-"""Scene files parser into the whole game BSExp."""
+"""Parser CLI: scene file -> scene BSExp (--file), scenes dir -> whole game BSExp (--dir)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Scene file parsing: txt files -> SceneNode trees"""
+"""Phase 1: scene file -> ParsedScene (SceneNode tree + goals)."""
 
 from __future__ import annotations
 

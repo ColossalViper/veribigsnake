@@ -1,4 +1,4 @@
-"""BSExp expressions: Cond and BSExp dataclasses."""
+"""Cond and BSExp dataclasses, KAT macros, to_str and simplify (phase 3)."""
 
 from dataclasses import dataclass
 
