@@ -7,7 +7,7 @@ from pathlib import Path
 from pprint import pprint
 
 from .expression import BSExp, simplify, to_str
-from .game_regex import build_regex
+from .game_regex import build_regex, build_scene_regex
 from .scene import parse_scene
 
 
@@ -17,25 +17,26 @@ def parser(
     entrypoint: Path | None = None,
 ) -> BSExp:
     """
-    Parse a single file, or every scene reachable from entrypoint (relative to dir).
+    Parse a single file into its scene BSExp, or every scene in dir into the
+    whole game BSExp (entrypoint relative to dir).
     """
 
-    parsing_output = {}
-
-    # Parsing Phase 1 - Parse all the scenes
+    # Single file: only the scene regex
     if file:
-        entrypoint_path = file
-        parsing_output[file] = parse_scene(file)
-    else:
-        assert dir and entrypoint, "pass file, or dir and entrypoint"
+        parsed_scene = parse_scene(file)
+        pprint(parsed_scene.nodes)
+        return simplify(build_scene_regex(parsed_scene.nodes))
 
-        entrypoint_path = dir / entrypoint
-        if not entrypoint_path.is_file():
-            raise ValueError(f"entrypoint {entrypoint} is not a file in {dir}")
+    assert dir and entrypoint, "pass file, or dir and entrypoint"
 
-        # Parse all scenes in dir
-        for scene_file in dir.glob("*.txt"):
-            parsing_output[scene_file] = parse_scene(scene_file)
+    entrypoint_path = dir / entrypoint
+    if not entrypoint_path.is_file():
+        raise ValueError(f"entrypoint {entrypoint} is not a file in {dir}")
+
+    # Parsing Phase 1 - Parse all the scenes in dir
+    parsing_output = {
+        scene_file: parse_scene(scene_file) for scene_file in dir.glob("*.txt")
+    }
 
     # Outputing parsed output
     print("ParsedScene object:")
