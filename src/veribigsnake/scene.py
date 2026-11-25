@@ -253,6 +253,15 @@ def parse_scene(file: Path) -> ParsedScene:
                 # Maintain a scene-level list of all goals.
                 parsed.goals.append(goal)
 
+            elif kind == "actions":
+                # Runs its commands in order, same as writing them inline.
+                nodes.extend(parse_nodes({"}"}))
+                consume("}")
+
+            elif kind == "endtext":
+                # End-of-dialogue marker; only goals follow it, which are parsed normally.
+                continue
+
             elif kind is not None:
                 raise ValueError(f"Unexpected block {line} at {file}:{lineno}")
 
