@@ -1,4 +1,4 @@
 A : This scene should parse as "c;p+not(c);skip" with p a primitive and c a primitive test
 {If 0 <= 1
-    + carAdd 0 inIf
+    + cardAdd 0 inIf
 }
