@@ -1,5 +1,7 @@
 # veribigsnake
 
+VeriBigSnake is a formal-verification tool for games created with the Big Snake Engine, a custom language for card-based visual novels. It models supported game instructions to analyze scene reachability and verify narrative-ordering properties across possible playthroughs.
+
 - [Project guide](docs/ProjectGuide.pdf)
 - [Project proposal](docs/proposal/BS_Prelim_Logic_Project_Proposal.pdf)
 - [Parser docs](docs/parser/parser_docs.md)
@@ -9,7 +11,7 @@
 ```text
 .
 ├── src/veribigsnake/    # Main Python package
-│   └── parser/          # Parser subpackage
+│   └── Python modules   # Scene parsing and BSExp generation
 ├── tests/               # pytest tests
 ├── .github/workflows/   # CI: format check, lint, tests on every push/PR
 ├── docs/                # Documentation about project and code

@@ -1,21 +1,33 @@
 # Parser
 
+The parser converts Big Snake scene files into a Big Snake expression (`BSExp`).
+
+
 ## How to run
 
 ```bash
-uv run veribigsnake-parser --dir <scenes_dir> --entrypoint <first_scene.txt>
+# Parse one scene:
 uv run veribigsnake-parser --file <scene.txt>
+
+# Parse a directory of scenes and build the whole-game expression:
+uv run veribigsnake-parser --dir <scenes_dir> --entrypoint <first_scene.txt>
 ```
 
 Example to run on the tutorial scenes:
 
 ```bash
 uv run veribigsnake-parser --dir bigsnake/tutorial/scenes/ --entrypoint start.txt
+
 uv run veribigsnake-parser --dir bigsnake/parsing_examples/scenes/ --entrypoint 0.txt
 ```
 
-The entrypoint is the scene played first (scene 0). All `*.txt` in `--dir` get parsed.
-Output: the `ParsedScene` of every file, then the game `BSExp` as a string.
+With `--dir`, the entrypoint is the scene played first. It must be specified relative to the scenes directory.
+
+Only `*.txt` files directly inside the directory are parsed. Subdirectories are not included.
+
+With `--file`, the parser prints the scene nodes followed by the scene BSExp.
+
+With `--dir`, the parser prints the nodes and goals for each parsed scene, followed by the whole-game BSExp.
 
 ## Modules
 
@@ -51,6 +63,7 @@ Output: the `ParsedScene` of every file, then the game `BSExp` as a string.
      - `flag:x` -> `Flag`, `wood` / `0:wood` -> `Card`, `deck:1` -> `DeckCard`, `&noise` -> `Noise`, `true`/numbers -> `Const`
      - `and or not + - * / % == != < <= > >= rand` -> `BinOp` / `Not`
 2. **Generate Regular Expression** [functions `build_scene_regex`, `build_regex`](../../src/veribigsnake/game_regex.py)
+
    - Take the parsed scenes (output previous phase) and construct a full Big Snake game Regular Expression (`BSExp`).
    - Each scene -> `BSExp` (`build_scene_regex`, also used alone by `--file`):
      - `Command` -> `Prim(name, args)`, only if in `PRIMITIVES_TO_KEEP` (else skipped)
@@ -58,6 +71,12 @@ Output: the `ParsedScene` of every file, then the game `BSExp` as a string.
      - `RandBlock` -> `Branch` of its branches (`+`)
      - `Goal` -> appended to `goals` list, **not in the regex yet (TODO)**
    - Then assemble the game (`build_regex`, see output below)
+3. **Simplify the regular expression** — [`simplify`](../../src/veribigsnake/expression.py)
+   - Remove unnecessary `Skip` and `Fail` expressions.
+   - Flatten nested sequences and branches.
+   - Remove duplicate branch alternatives.
+   - Simplify empty or single-item sequences and branches.
+   - Simplify nested stars.
 
 ## BSExp
 
