@@ -49,14 +49,18 @@ def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSE
     """
     Build a whole game BSExp regular expression from the parsed scenes.
 
-    first_scene ;
-    while not done:
-        player_plays;
+    while not flag(game.ended):
+        # Scene plays
         (
-            if scene_1_can_play then scene_1
-            if scene_2_can_play then scene_2
+            [flag(scene_0_can_play)] ; scene_0
+            + [flag(scene_1_can_play)] ; scene_1
             ...
+            + [flag(scene_N_can_play)] ; scene_N
         )
+        # Player plays
+        swap(d, x) + ... ;
+        play(0); ... ; play(3);
+        draw;
 
     """
 
@@ -69,9 +73,6 @@ def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSE
         scenes_bsexp[scene_path] = build_scene_regex(
             parsed_scenes[scene_path].nodes, goals
         )
-
-    # Scene 0 (always plays first)
-    first_scene_bsexp = scenes_bsexp[entrypoint]
 
     # Scene Plays (Phase 1):
     # Any scene can be played if its flag "scene_X_can_play" is set
@@ -110,19 +111,13 @@ def build_regex(parsed_scenes: dict[Path, ParsedScene], entrypoint: Path) -> BSE
     not_done = Not(done)
 
     # TODO have to get goals to BSExp
-
-    game_bsexp = Seq(
-        (
-            first_scene_bsexp,
-            While(
-                not_done,
-                Seq(
-                    (
-                        player_plays_bsexp,
-                        all_scene_bsexp,
-                    )
-                ),
-            ),
+    game_bsexp = While(
+        not_done,
+        Seq(
+            (
+                all_scene_bsexp,
+                player_plays_bsexp,
+            )
         ),
     )
 

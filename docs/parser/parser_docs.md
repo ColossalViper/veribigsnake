@@ -70,17 +70,18 @@ Output: the `ParsedScene` of every file, then the game `BSExp` as a string.
 What `build_regex` currently builds:
 
 ```text
-scene_0; # Entrypoint scene
-while not flag(game_is_done):
-    # Player plays
-    swap(d, y, z) + ...;     # any deck d (0-3), top cards y < z (0-2)
-    play(0); play(1); play(2); play(3);
-    draw;
-    # Any scene can play if its flag is set
-    [flag(scene_1_can_play)] ; scene_1
-    + [flag(scene_2_can_play)] ; scene_2
-    # ...
-end;
+while not flag(game.ended):
+  # Scene plays
+  (
+    [flag(scene_0_can_play)] ; scene_0
+    + [flag(scene_1_can_play)] ; scene_1
+    ...
+    + [flag(scene_N_can_play)] ; scene_N
+  )
+  # Player plays
+  swap(d, x) + ... ;
+  play(0); ... ; play(3);
+  draw;
 ```
 
 TODO (planned):
