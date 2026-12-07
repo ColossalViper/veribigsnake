@@ -1,0 +1,7 @@
+A: This scene is not reachable by any other, including itself
++ newScene unreachable 4
+{Rand 2
+    + newScene branch 6
+{Rand
+    + newScene simple 8
+{EndRand

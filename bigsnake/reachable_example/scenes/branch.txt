@@ -1,0 +1,7 @@
+A: This file should only loop to itself
+{If flag:a == 2
+    + newScene simple 5
+}
+{Else
+    + newScene branch 4
+}

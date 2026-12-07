@@ -1,0 +1,2 @@
+A: This file should only loop to itself
++ newScene simple 5

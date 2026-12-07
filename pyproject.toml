@@ -12,6 +12,7 @@ dependencies = []
 [project.scripts]
 veribigsnake = "veribigsnake:main"
 veribigsnake-parser = "veribigsnake.parser:main"
+veribigsnake-reachable = "veribigsnake.reachable:main"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]

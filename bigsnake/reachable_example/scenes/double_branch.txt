@@ -1,0 +1,11 @@
+A: Double branch to make sure everything is in order
+{Rand 2
+    + newScene branch 4
+{Rand
+    + newScene unreachable 2
+{EndRand
+{Rand 2
+    + newScene simple 4
+{Rand
+    + newScene hi 3
+{EndRand
