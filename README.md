@@ -51,6 +51,14 @@ uv run veribigsnake-parser --file <scene.txt>
 uv run veribigsnake-parser --dir bigsnake/tutorial/scenes/ --entrypoint start.txt
 ```
 
+## Run the reachability tester
+
+'''sh
+uv run veribigsnake-reachable --dir <scenes_dir> --entrypoint <first_scene.txt>
+# e.g.
+uv run veribigsnake-reachable --dir bigsnake/reachable_example/scenes/ --entrypoint simple.txt
+'''
+
 ## Dependencies
 
 ```sh
